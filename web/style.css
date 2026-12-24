@@ -209,6 +209,17 @@ main {
   border-bottom: 1px solid var(--line);
   font-size: 14px;
 }
+.github-link {
+  flex: none;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin-right: -9px;
+  border-radius: 50%;
+}
+.github-link:hover {
+  background: #f0f3f6;
+}
 .crumb {
   display: flex;
   gap: 12px;
@@ -1161,6 +1172,9 @@ body.menu {
   text-align: right;
 }
 @media (max-width: 365px) {
+  #bar {
+    gap: 7px;
+  }
   .meta {
     font-size: 0;
   }

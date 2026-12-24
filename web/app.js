@@ -125,7 +125,15 @@ function render() {
   document.title = (reading?.name || days[day][1]) + " · RoboLab";
   rail();
   $("#bar").innerHTML =
-    `<button class="mobile" data-act="menu" aria-label="课程目录">${icon("menu", 22)}</button><div class="crumb">${icon("graduation-cap", 20)} ${lesson.stage || "课程学习"} ${icon("chevron-right", 15)}<span>${days[day][0]}</span></div><button class="search" data-act="search" aria-label="搜索课程">${icon("search", 16)}<span>搜索课程</span><kbd>⌘ K</kbd></button><i></i><button data-act="note">${icon("notebook-pen")}学习笔记</button>`;
+    `<button class="mobile" data-act="menu" aria-label="课程目录">${icon("menu", 22)}</button>
+    <div class="crumb">${icon("graduation-cap", 20)} ${lesson.stage || "课程学习"} ${icon("chevron-right", 15)}<span>${days[day][0]}</span></div>
+    <button class="search" data-act="search" aria-label="搜索课程">${icon("search", 16)}<span>搜索课程</span><kbd>⌘ K</kbd></button>
+    <i></i>
+    <button data-act="note">${icon("notebook-pen")}学习笔记</button>
+    <a class="github-link" href="https://github.com/tom-lch/RoboLab" target="_blank" rel="noopener noreferrer"
+       aria-label="在新标签页打开 RoboLab 的 GitHub 仓库" title="RoboLab · GitHub 仓库">
+      <img src="web/github.svg" width="22" height="22" alt="">
+    </a>`;
   const [topic, title, desc] = days[day];
   const direction = { arm: "机械臂抓取", nav: "移动导航" }[lesson.track] || lesson.stage;
   const badge = advanced ? `${direction} · ${topic}` : lessonName(day);
