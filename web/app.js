@@ -41,6 +41,51 @@ function download(name, data) {
 }
 const link = ([text, path]) =>
   `<a href="${encodeURI(path)}" target="_blank" rel="noopener">${icon("book-open", 16)}${text}${icon("arrow-up-right", 15)}</a>`;
+
+const githubRepo = "tom-lch/RoboLab";
+let starCount = null;
+let starsStale = false;
+let starRefreshPending = false;
+
+function showGitHubStars() {
+  const link = $("#bar .github-link");
+  const count = starCount?.toLocaleString("zh-CN");
+  const status = count == null
+    ? (starsStale ? "暂时无法获取 Star 数" : "正在获取 Star 数")
+    : `${starsStale ? "上次获取 " : ""}${count} Star`;
+  link.querySelector(".star-count").textContent = count ?? "–";
+  link.title = `RoboLab · GitHub 仓库 · ${status}`;
+  link.setAttribute("aria-label", `在新标签页打开 RoboLab 的 GitHub 仓库，${status}`);
+}
+
+async function refreshGitHubStars() {
+  if (document.hidden || starRefreshPending) return;
+  starRefreshPending = true;
+  let delay = 120_000;
+  try {
+    const response = await fetch(`https://api.github.com/repos/${githubRepo}`, {
+      signal: AbortSignal.timeout(8000),
+      referrerPolicy: "no-referrer",
+    });
+    if (response.headers.get("x-ratelimit-remaining") === "0") {
+      const reset = Number(response.headers.get("x-ratelimit-reset")) * 1000;
+      if (reset > Date.now()) delay = Math.max(delay, reset - Date.now());
+    }
+    if (!response.ok) throw new Error("GitHub API " + response.status);
+    const { stargazers_count: count } = await response.json();
+    if (!Number.isSafeInteger(count) || count < 0) throw new Error("Invalid Star count");
+    starCount = count;
+    starsStale = false;
+  } catch {
+    starsStale = true;
+  }
+  showGitHubStars();
+  setTimeout(() => {
+    starRefreshPending = false;
+    refreshGitHubStars();
+  }, delay);
+}
+
 function pct(d) {
   const a = tasks[d].filter((_, i) => state.checks[d + "-" + i]).length;
   const b = quizzes[d].filter((q, i) => state.answers[d + "-" + i] === q[2]).length;
@@ -129,11 +174,15 @@ function render() {
     <div class="crumb">${icon("graduation-cap", 20)} ${lesson.stage || "课程学习"} ${icon("chevron-right", 15)}<span>${days[day][0]}</span></div>
     <button class="search" data-act="search" aria-label="搜索课程">${icon("search", 16)}<span>搜索课程</span><kbd>⌘ K</kbd></button>
     <i></i>
-    <button data-act="note">${icon("notebook-pen")}学习笔记</button>
-    <a class="github-link" href="https://github.com/tom-lch/RoboLab" target="_blank" rel="noopener noreferrer"
-       aria-label="在新标签页打开 RoboLab 的 GitHub 仓库" title="RoboLab · GitHub 仓库">
+    <button data-act="note" aria-label="学习笔记">${icon("notebook-pen")}<span>学习笔记</span></button>
+    <a class="github-link" href="https://github.com/${githubRepo}" target="_blank" rel="noopener noreferrer">
       <img src="web/github.svg" width="22" height="22" alt="">
+      <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="#ffbd46" stroke="#c47b08" stroke-width="1.5" stroke-linejoin="round">
+        <path d="M12 2 15 8.6 22 9.4 16.8 14.4 18.2 21.5 12 18 5.8 21.5 7.2 14.4 2 9.4 9 8.6Z"/>
+      </svg>
+      <span class="star-count"></span>
     </a>`;
+  showGitHubStars();
   const [topic, title, desc] = days[day];
   const direction = { arm: "机械臂抓取", nav: "移动导航" }[lesson.track] || lesson.stage;
   const badge = advanced ? `${direction} · ${topic}` : lessonName(day);
@@ -388,3 +437,5 @@ actions.expand = (b) => {
   b.innerHTML = icon(full ? "minimize-2" : "maximize-2");
 };
 render();
+refreshGitHubStars();
+document.addEventListener("visibilitychange", refreshGitHubStars);

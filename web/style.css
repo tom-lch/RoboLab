@@ -211,11 +211,16 @@ main {
 }
 .github-link {
   flex: none;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  margin-right: -9px;
-  border-radius: 50%;
+  gap: 4px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.github-link img {
+  margin-right: 4px;
 }
 .github-link:hover {
   background: #f0f3f6;
@@ -1083,6 +1088,10 @@ body.menu {
   #bar .mobile {
     order: -2;
   }
+  .github-link {
+    padding: 0 7px;
+    gap: 3px;
+  }
   .tabs {
     justify-content: space-between;
     gap: 2px;
@@ -1171,9 +1180,21 @@ body.menu {
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
+@media (max-width: 430px) {
+  #bar {
+    gap: 10px;
+  }
+  #bar [data-act="note"] span,
+  #bar i {
+    display: none;
+  }
+  #bar [data-act="note"] {
+    padding: 7px;
+  }
+}
 @media (max-width: 365px) {
   #bar {
-    gap: 7px;
+    gap: 5px;
   }
   .meta {
     font-size: 0;
