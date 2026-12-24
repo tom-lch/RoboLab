@@ -21,6 +21,7 @@ const scripts = [
   "deep-lessons",
   "motion-control",
   "interaction-control",
+  "line-servo",
   "deep-labs",
   "mastery",
 ];
@@ -34,6 +35,10 @@ const {
   chapterPicker,
   guideRoute,
   masteryExport,
+  lineLabs,
+  lineReplay,
+  linePose,
+  countDelta,
   contactRun,
   contactPose,
   interactionFields,
@@ -79,7 +84,7 @@ const {
   evaluate,
 } = vm.runInNewContext(
   code +
-    "\nlet day=0; ({contactRun,contactPose,interactionFields,pathSeries,timingTrace,knowledge, masteryBranches, knowledgeInputs, mindTree, conceptGraph, chapterPicker, guideRoute, masteryExport,deepTopics, deepLabs, deepArticle, deepResult, sweepRows, trainSweep, planSweep, skillGate, skillDataset, trainSkills, servoTrace, motionStep, contactTrace,researchTopics,researchPose,researchDemo,researchArticle,chain,poses,armState,armQuaternion,armLesson,forward,lessons,units,quizzes,tasks,inlineMath,chapters,casesByWeek,coursePath,render(i){day=i;units[i].forEach(readUnit)},solveProbe,observations,trial,add,mean,evaluate})",
+    "\nlet day=0; ({lineLabs,lineReplay,linePose,countDelta,contactRun,contactPose,interactionFields,pathSeries,timingTrace,knowledge, masteryBranches, knowledgeInputs, mindTree, conceptGraph, chapterPicker, guideRoute, masteryExport,deepTopics, deepLabs, deepArticle, deepResult, sweepRows, trainSweep, planSweep, skillGate, skillDataset, trainSkills, servoTrace, motionStep, contactTrace,researchTopics,researchPose,researchDemo,researchArticle,chain,poses,armState,armQuaternion,armLesson,forward,lessons,units,quizzes,tasks,inlineMath,chapters,casesByWeek,coursePath,render(i){day=i;units[i].forEach(readUnit)},solveProbe,observations,trial,add,mean,evaluate})",
   { katex, link: String, esc: String, icon: () => "", num: String },
 );
 for (const track of ["arm", "nav"]) {
@@ -461,3 +466,73 @@ for (const stiffness of [1, 6])
 console.log(
   "Verified five control laws, normal force balance, force projections and seven-axis virtual work.",
 );
+
+// Conveyor and wrist-camera scenarios use the same ideal target, but different sources of feedback.
+assert.equal(countDelta(24, 4080, 4096), 40);
+assert.equal(countDelta(4080, 24, 4096), -40);
+assert.equal(countDelta(2048, 0, 4096), null);
+const replayCase = (id, n, options = {}) => {
+  const params = lineLabs[id].fields.map((f) => (Array.isArray(f[1]) ? f[2] : f[3]));
+  return lineReplay(id, Object.assign(params, { 0: n }, options));
+};
+const nearLine = (a, b) => assert.ok(Math.abs(a - b) < 1e-6, `${a} vs ${b}`);
+for (const id of ["belt", "vision"]) {
+  const lab = lineLabs[id];
+  for (const [scenario] of lab.fields[0][1].entries()) {
+    const series = replayCase(id, scenario);
+    assert.equal(series.length, 191);
+    for (const [tick, f] of series.entries()) {
+      assert.ok(!f.confirmed || f.issued);
+      if (f.rejected) {
+        assert.equal(f.reference, null);
+        if (tick) {
+          assert.equal(f.abortedAt, series[tick - 1].abortedAt ?? f.t);
+          assert.equal(f.issued, series[tick - 1].issued);
+          assert.equal(f.tcp, series[tick - 1].tcp);
+          assert.equal(f.height, series[tick - 1].height);
+        }
+      }
+    }
+    for (const at of [0, 0.75, 1.3, 1.4, 1.65, 1.9]) {
+      const defaults = lab.fields.map((f) => (Array.isArray(f[1]) ? f[2] : f[3]));
+      const r = deepResult(id, [scenario, at, ...defaults.slice(2)]);
+      assert.doesNotMatch(r.status + r.plots + r.html, /NaN|undefined|Infinity|katex-error/);
+      assert.equal(r.plots.match(/<svg/g).length, 2);
+    }
+  }
+  const normal = replayCase(id, 0);
+  nearLine(normal[0].tcp, -45);
+  nearLine(normal[75].tcp, 60);
+  nearLine(normal[140].height, 0);
+  nearLine(normal[190].height, 85);
+  assert.ok(normal[140].issued && !normal[140].confirmed && normal[150].confirmed);
+  const limited = replayCase(id, 0, { 5: 150 });
+  nearLine(limited[85].clearance, -54);
+  assert.ok(!limited[190].issued && limited[85].rejected);
+}
+nearLine(replayCase("belt", 2)[140].error, 3.2);
+nearLine(replayCase("belt", 4)[140].error, -8);
+assert.equal(replayCase("belt", 3)[103].velocity, null);
+const blind = replayCase("vision", 1);
+nearLine(blind[130].reference, 80);
+nearLine(blind[130].anchor.point, 60);
+assert.equal(blind[130].velocity, 0);
+assert.equal(blind[130].realFrames, 0);
+assert.equal(blind[165].anchor.tick, 75);
+assert.equal(blind[165].realFrames, 1);
+assert.equal(blind[175].realFrames, 3);
+assert.equal(blind[175].source, "真实视觉");
+assert.ok(blind.at(-1).confirmed);
+assert.ok(!replayCase("vision", 1, { 4: 1 }).at(-1).issued);
+for (const invalid of [2, 3, 4, 6]) assert.ok(!replayCase("vision", invalid).at(-1).issued);
+const pending = replayCase("vision", 5).at(-1);
+assert.ok(pending.issued && !pending.confirmed && pending.rejected);
+for (const angle of [-15, 0, 15]) {
+  const limits = replayCase("belt", 2, { 2: 120, 3: 120, 4: angle, 5: 320 });
+  for (const f of limits.filter((_, i) => i % 10 === 0)) {
+    const { q, tcp } = linePose(f, angle);
+    assert.ok(q.every((v, j) => v >= chain[j][3][0] && v <= chain[j][3][1]));
+    assert.ok(Math.hypot(...forward(q).tcp.map((x, i) => x - tcp[i])) < 1e-4);
+  }
+}
+console.log("Verified 12 servo scenarios, counter wrap, occlusion, reacquisition, release and abort logic.");

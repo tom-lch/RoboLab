@@ -161,7 +161,12 @@ function render() {
   const guide = guideRoute(location.hash);
   const chapterHash = guide ? "#" + guide.id : location.hash;
   const reading = researchTopics.find((t) => chapterHash === "#research-" + t.id);
-  const labRoutes = { "#deep-jepa-plan": "#deep-jepa", "#deep-interaction-lab": "#deep-interaction" };
+  const labRoutes = {
+    "#deep-belt-lab": "#deep-belt",
+    "#deep-vision-lab": "#deep-vision",
+    "#deep-jepa-plan": "#deep-jepa",
+    "#deep-interaction-lab": "#deep-interaction",
+  };
   const topicHash = labRoutes[chapterHash] || chapterHash;
   const workshop = deepTopics.find((t) => topicHash === "#deep-" + t.id);
   const host = workshop || reading;
@@ -184,9 +189,10 @@ function render() {
   const related = deep || deepTopics.find((t) => t.id === relatedId);
   const controlLinks = {
     day2: ["moves"], day4: ["moves", "interaction", "timing"], day5: ["timing"],
-    week7: ["interaction", "timing"], week8: ["motion", "timing"], week11: ["moves"],
-    week14: ["moves", "interaction", "timing"], week15: ["interaction"], week16: ["contact", "timing"],
-    week17: ["timing"], week18: ["moves", "interaction", "llm"],
+    week7: ["interaction", "timing"], week8: ["motion", "timing", "belt"], week9: ["belt", "vision"],
+    week10: ["vision"], week11: ["moves", "belt"],
+    week14: ["moves", "interaction", "timing", "belt", "vision"], week15: ["interaction"], week16: ["contact", "timing", "vision"],
+    week17: ["timing", "belt"], week18: ["moves", "interaction", "llm", "vision", "belt"],
     week22: ["timing"],
   }[lesson.hash] || [];
   const shortcuts = deepTopics.filter((t) => lesson.hash === "week1" || t === related || controlLinks.includes(t.id));

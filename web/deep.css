@@ -484,3 +484,23 @@
     font-size: 11px;
   }
 }
+.line-state {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  border-radius: 9px;
+  font-size: 14px;
+  color: #214867;
+  background: #e7f1f9;
+}
+.line-state b {
+  color: #006457;
+}
+.line-state strong {
+  color: #953416;
+  font-weight: 550;
+  line-height: 1.6;
+}

@@ -243,7 +243,7 @@ function attachPathViewer(root, readResult) {
       forward(q),
       {
         az: marks?.plane ? -0.34 : -0.82,
-        elv: marks?.plane ? 0.49 : 0.38,
+        elv: marks?.conveyor ? 0.55 : marks?.plane ? 0.49 : 0.38,
         zoom: 1,
         frames: "none",
         selected: 8,

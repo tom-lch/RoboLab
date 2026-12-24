@@ -22,9 +22,9 @@ cases.append([0] * 7)
 cases.extend(np.random.default_rng(1134).uniform(*model.jnt_range.T, (100, 7)).tolist())
 script = r"""
 const fs = require("node:fs"), vm = require("node:vm");
-const code = ["model","arm-data","kinematics","arm-lessons","arm-lab","motion-control","interaction-control"]
+const code = ["model","arm-data","kinematics","arm-lessons","arm-lab","motion-control","interaction-control","line-servo"]
   .map(file => fs.readFileSync(file+".js","utf8")).join("\n");
-const {chain,armState,armQuaternion,pathSeries,contactRun,contactPose,interactionFields}=vm.runInNewContext(code+"\n({chain,armState,armQuaternion,pathSeries,contactRun,contactPose,interactionFields})");
+const {chain,armState,armQuaternion,pathSeries,contactRun,contactPose,interactionFields,linePose,lineReplay,lineLabs}=vm.runInNewContext(code+"\n({chain,armState,armQuaternion,pathSeries,contactRun,contactPose,interactionFields,linePose,lineReplay,lineLabs})");
 const cases=JSON.parse(fs.readFileSync(0,"utf8"));
 const extra=[];
 for (let scene=0; scene<2; scene++) {
@@ -36,6 +36,10 @@ const settings=interactionFields.slice(2).map(field=>field[3]);
 for(let mode=0;mode<5;mode++) {
   for (const f of contactRun(mode,settings).frames) extra.push(contactPose(f,settings.at(-1)).q);
 }
+for(const [id, lab] of Object.entries(lineLabs)) {
+  const args=lab.fields.map(f=>Array.isArray(f[1])?f[2]:f[3]);
+  for(const frame of lineReplay(id,args)) extra.push(linePose(frame,id==="belt"?args[4]:0).q);
+}
 console.log(JSON.stringify([chain.map(c=>c[3]),extra,cases.concat(extra).map(q=>{
   const s=armState(q,0);
   return [s.info.links,s.p,s.columns,armQuaternion(s.info.R)];
@@ -46,7 +50,7 @@ result = subprocess.run(
     stdout=subprocess.PIPE, text=True, check=True,
 )
 limits, extra, outputs = json.loads(result.stdout)
-assert len(extra) == 808 + 5 * 241
+assert len(extra) == 808 + 5 * 241 + 2 * 191
 cases.extend(extra)
 np.testing.assert_allclose(limits, model.jnt_range, rtol=0, atol=1e-12)
 assert len(outputs) == len(cases)

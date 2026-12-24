@@ -234,17 +234,23 @@ function createArmView() {
     const pr = project(az, elv, (w - k * (r + l)) / 2, (h - k * (b + t)) / 2, k);
     const floor = layer(el.firstElementChild, w, h, dpr);
     grid(floor, pr);
-    if (marks?.plane) {
+    function polygon(points, fill, stroke) {
       floor.beginPath();
-      for (const p of marks.plane) {
+      for (const p of points) {
         const [x, y] = pr.pt(p);
         floor.lineTo(x, y);
       }
       floor.closePath();
-      floor.fillStyle = "#b4d7ddab";
-      floor.strokeStyle = "#538597";
+      floor.fillStyle = fill;
+      floor.strokeStyle = stroke;
       floor.fill();
       floor.stroke();
+    }
+    if (marks?.plane) polygon(marks.plane, "#b4d7ddab", "#538597");
+    if (marks?.conveyor) {
+      polygon(marks.conveyor, "#d6e1eb", "#819bb1");
+      for (const [a, b] of marks.slats) line(floor, pr.pt(a), pr.pt(b), "#9cb2c1", 1);
+      polygon(marks.tray, "#63c5b5", "#176f63");
     }
     if (gpu) gpu(info, pr, w, h, dpr);
     else rasterMesh(info, pr, Math.min(dpr, 1.4), geometry, soft, w, h);

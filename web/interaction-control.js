@@ -191,26 +191,27 @@ function interactionPanel(fields) {
     <div class="deep-fields contact-settings">${fields.slice(2).join("")}</div>`;
 }
 
-function contactPlayer(root, fields, update) {
+function labPlayer(root, fields, update) {
   const button = root.querySelector("[data-replay]");
   if (!button) return () => {};
   const slider = fields[1];
+  const end = Number(slider.max);
   let frame = 0,
     origin = 0;
   function pause() {
     cancelAnimationFrame(frame);
     frame = 0;
-    button.textContent = Number(slider.value) >= 2.4 ? "重新播放" : "从头播放";
+    button.textContent = Number(slider.value) >= end ? "重新播放" : "从头播放";
   }
   function step(now) {
     if (!root.isConnected) return;
-    const elapsed = Math.min(2.4, (now - origin) / 1000);
+    const elapsed = Math.min(end, (now - origin) / 1000);
     const t = elapsed.toFixed(2);
     if (Number(t) !== Number(slider.value)) {
       slider.value = t;
       update();
     }
-    if (elapsed < 2.4) frame = requestAnimationFrame(step);
+    if (elapsed < end) frame = requestAnimationFrame(step);
     else pause();
   }
   for (const b of root.closest("#deep").querySelectorAll("[data-control-demo]")) {

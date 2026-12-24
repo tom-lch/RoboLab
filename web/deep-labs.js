@@ -211,6 +211,7 @@ function skillGate(json, scene) {
 }
 
 const deepLabs = {
+  ...lineLabs,
   interaction: {
     title: "Rizon 4 · 让工具沿台面滑动",
     hint: "先播放力位混合控制，在 1.2 s 暂停。切换控制方式，比较台面抬高后的力和位移。灰色参数只影响表中其他方式。模型从刚好接触开始，不向真机发送指令。",
@@ -340,7 +341,7 @@ function deepArticle(t) {
     if (s === "@")
       return `<section id="deepLab" data-lab="${t.id}">
       <div class="deep-head"><strong>${icon("activity")}${lab.title}</strong><button type="button" data-reset>重置</button></div>
-      <p>${lab.hint}</p>${t.id === "interaction" ? interactionPanel(fields) : `<div class="deep-fields">${fields.join("")}</div>`}
+      <p>${lab.hint}</p>${lineLabs[t.id] ? linePanel(fields) : t.id === "interaction" ? interactionPanel(fields) : `<div class="deep-fields">${fields.join("")}</div>`}
       ${t.id === "llm" ? '<div class="skill-scores"></div><button data-predict class="action">将预测写入请求</button><label>待校验的模型请求<textarea aria-label="模拟模型输出" spellcheck="false">{"skill":"align","object_id":"cup_blue","scene":17}</textarea></label>' : ""}
       ${t.id === "moves" ? '<div class="path-view" role="img" aria-label="Rizon 4 三维姿态，紫色为 TCP 路径，蓝色虚线为起终点弦段"><canvas></canvas><canvas></canvas><canvas></canvas></div><div class="path-key">紫色实线 · TCP 路径　 蓝色虚线 · 起终点连线　 橙点 · 当前 TCP</div>' : ""}
       <div class="deep-result"></div>
@@ -383,6 +384,7 @@ function deepResult(id, args, rows, json) {
   const formula = (s) => equation("$$" + s + "$$");
   const xyz = (p) => p.map((v) => fmt(v, 2)).join(", ");
   const preview = '<button class="action" data-preview>在页首三维模型查看此姿态 ↑</button>';
+  if (lineLabs[id]) return lineResult(id, args, metrics, formula, preview);
   if (id === "interaction") return interactionResult(args, metrics, formula, preview);
   if (id === "moves") return movementResult(args, metrics, formula, preview);
   if (id === "timing") return timingResult(args, metrics, formula);
@@ -524,8 +526,9 @@ function mountDeepLab(previewPose) {
     );
     if (text) root.querySelector(".skill-scores").innerHTML = result.scores;
     output.innerHTML = result.html;
+    if (result.plots) root.querySelector(".control-plots").innerHTML = result.plots;
+    if (result.status) root.querySelector(".line-state").innerHTML = result.status;
     if (id === "interaction") {
-      root.querySelector(".control-plots").innerHTML = result.plots;
       const mode = Number(fields[0].value);
       const force = mode === 1 || mode === 4;
       fields[4].disabled = force;
@@ -535,7 +538,7 @@ function mountDeepLab(previewPose) {
     if (id === "timing") fields[1].disabled = fields[0].value === "0";
     drawPath();
   }
-  const pause = contactPlayer(root, fields, update);
+  const pause = labPlayer(root, fields, update);
   root.oninput = () => {
     pause();
     update();

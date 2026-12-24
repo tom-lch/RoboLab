@@ -20,7 +20,7 @@
 
 课程检查还会验证研究专题引用的本地文档。首次克隆后，若尚未下载参考资料，请在项目根目录执行 `git submodule update --init --depth 1 books/embodied-intelligence`，只需这一个子模块即可运行检查。
 
-在项目根目录运行 `node web/check-course.cjs` 可检查分课公式、四元数和雅可比的有限差分结果。安装了 Node.js、Python、MuJoCo 和 NumPy 时，可运行 `python web/check-arm.py`，或使用 `uv run --no-project --with mujoco python web/check-arm.py`。该脚本校验原始 XML 与 OBJ 的摘要及关节限位，在 107 组基础姿态、808 组路径样本和 1205 组接触实验姿态上对比浏览器和 MuJoCo 的各连杆坐标系、TCP、四元数对应的旋转矩阵和几何雅可比。
+在项目根目录运行 `node web/check-course.cjs` 可检查分课公式、四元数和雅可比的有限差分结果。安装了 Node.js、Python、MuJoCo 和 NumPy 时，可运行 `python web/check-arm.py`，或使用 `uv run --no-project --with mujoco python web/check-arm.py`。该脚本校验原始 XML 与 OBJ 的摘要及关节限位，在 107 组基础姿态、808 组路径样本、1205 组接触实验姿态和 382 组随线姿态上对比浏览器和 MuJoCo 的各连杆坐标系、TCP、四元数对应的旋转矩阵和几何雅可比。
 
 ## 具身智能研究专题
 
@@ -50,3 +50,5 @@
 - [运动与时序实验](motion-control.js)复用七轴运动学和三维视图，在两个场景中对比 MoveJ、MoveL、MovePTP 和 MoveC。笛卡尔路径以固定朝向和阻尼最小二乘逆解生成。时序实验用 40 次模拟发布演示 RT 和 NRT 的时间预算。两者都不连接设备，不能用于推断实际控制器插值、允许时延或故障阈值。
 
 - [位置、力与柔顺控制](interaction-control.js)用单边弹簧、法向等效质量和理想切向跟踪模拟接触。默认对照 5 种控制方式，步长 0.5 ms，显示间隔 10 ms。外力矩仅来自 TCP 反力。MuJoCo 核对运动学与雅可比，接触动力学由静力平衡与扰动测试单独检查。没有载入真机控制器或实测力数据。
+
+- [皮带线与视觉伺服](line-servo.js)用合成带速、编码器原码和相机曝光样本演示单盒随线。第 10 周从计数差重建带移，第 11 周用三帧视觉估速并在遮挡时短时切换到带速积分。回放中的姿态按参考轨迹求逆解，未执行电机动力学、碰撞检测或现场安全控制。中止后仅保留最后参考，释放确认与落点评分分开判断。
