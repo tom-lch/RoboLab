@@ -1,0 +1,507 @@
+#armLab,
+#sim {
+  scroll-margin-top: 85px;
+}
+#armLab {
+  border-radius: 16px;
+  border: 1px solid #dbe2e8;
+  background: white;
+  margin-bottom: 25px;
+  font-size: 13px;
+  overflow: hidden;
+  container-type: inline-size;
+}
+.arm-head,
+.arm-head > *,
+.arm-tools,
+.arm-camera,
+.arm-camera > *,
+.arm-focus,
+.arm-xyz,
+.arm-quat {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.arm-head,
+.arm-camera,
+.arm-tools,
+.arm-focus,
+.arm-xyz,
+.arm-quat {
+  justify-content: space-between;
+}
+.arm-head {
+  padding: 12px 19px;
+  border-bottom: 1px solid var(--line);
+}
+.arm-head strong {
+  font-size: 16px;
+  letter-spacing: -0.2px;
+}
+.arm-head small {
+  font-weight: 550;
+  font-size: 11px;
+  letter-spacing: 0.2px;
+  color: #526a7f;
+  background: #eff4f8;
+  border-radius: 5px;
+  padding: 4px 7px;
+}
+.arm-head button,
+.arm-tools button {
+  font-size: 13px;
+  color: #586777;
+  gap: 5px;
+}
+.arm-head button:hover,
+.arm-tools button:hover {
+  color: var(--orange);
+}
+.arm-head [data-wide] {
+  padding: 6px;
+  border: 1px solid #dee4e9;
+  border-radius: 6px;
+}
+.arm-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(305px, 34%, 405px);
+}
+.arm-left {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: radial-gradient(ellipse at 50% 40%, #fff 5%, #f2f6fa 95%);
+}
+.arm-camera {
+  padding: 12px 17px 0;
+  justify-content: start;
+  gap: 18px;
+  color: #536476;
+  font-size: 12px;
+}
+.arm-camera > :last-child {
+  margin-left: auto;
+  gap: 4px;
+}
+.arm-camera label {
+  gap: 6px;
+}
+#armLab select {
+  width: auto;
+  padding: 5px 8px;
+  margin: 0;
+  font-size: 13px;
+  color: #344354;
+}
+.arm-camera button {
+  padding: 0 8px;
+  height: 28px;
+  min-width: 27px;
+  background: white;
+  border-radius: 6px;
+  border: 1px solid #dce4ec;
+  justify-content: center;
+}
+.arm-camera button:not(:last-child) {
+  font-size: 16px;
+}
+.arm-legend b:first-child,
+.arm-xyz span:first-child i {
+  color: #cf332d;
+}
+.arm-legend b:nth-child(2),
+.arm-xyz span:nth-child(2) i {
+  color: #078660;
+}
+.arm-legend b:nth-child(3),
+.arm-xyz span:nth-child(3) i {
+  color: #2167d0;
+}
+.arm-window {
+  position: relative;
+  flex: 1;
+  min-height: clamp(338px, 39cqw, 478px);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  overflow: hidden;
+}
+.arm-window canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.arm-window:active {
+  cursor: grabbing;
+}
+.arm-instruction {
+  font-size: 12px;
+  color: #637385;
+  text-align: center;
+  padding: 2px 8px 10px;
+}
+.arm-pose {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 9px 22px;
+  font-size: 13px;
+  padding: 13px 20px;
+  background: #ffffffeb;
+  border-top: 1px solid #e4eaf0;
+  color: #445363;
+}
+.arm-pose b {
+  margin-right: 7px;
+  color: #24344a;
+}
+.arm-pose > div:first-child span {
+  font-size: 12px;
+}
+.arm-xyz,
+.arm-quat {
+  font:
+    600 15px ui-monospace,
+    Menlo,
+    monospace;
+  color: #192d45;
+  gap: 4px;
+}
+.arm-quat {
+  font-size: 13px;
+  font-weight: 500;
+}
+.arm-pose i {
+  font-style: normal;
+  color: #6e8197;
+  margin-right: 5px;
+}
+.arm-controls {
+  display: flex;
+  flex-direction: column;
+  padding: 16px 18px;
+  border-left: 1px solid var(--line);
+  gap: 12px;
+  min-width: 0;
+}
+.arm-tools {
+  padding: 0 6px;
+}
+#armLab .arm-tools select {
+  font-weight: 550;
+  min-width: 125px;
+  padding: 7px 9px;
+}
+.arm-ranges {
+  flex: 1;
+  display: grid;
+  grid-template-rows: repeat(7, 1fr);
+}
+.arm-joint {
+  display: grid;
+  grid-template-columns: 39px minmax(0, 1fr) 68px;
+  gap: 10px;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 7px;
+  min-height: 38px;
+}
+.arm-joint button {
+  font-weight: 650;
+  font-size: 14px;
+  gap: 5px;
+  min-height: 28px;
+}
+.arm-joint button span {
+  color: #7b8798;
+  font-size: 10px;
+  font-weight: 600;
+}
+.arm-joint.chosen {
+  background: #fff3e9;
+  color: #c2490e;
+}
+.arm-joint input[type="range"] {
+  grid-column: auto;
+  height: 26px;
+  min-width: 0;
+}
+.arm-joint output {
+  text-align: right;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.arm-focus {
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 11px 12px;
+  border-radius: 9px;
+  background: #f3f6f9;
+  color: #455568;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+}
+.arm-focus b {
+  font-size: 13px;
+  color: #24344a;
+}
+.arm-focus div {
+  width: 100%;
+}
+.arm-lesson {
+  border-top: 1px solid var(--line);
+  padding: 14px 20px 12px;
+}
+.arm-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.arm-topics button {
+  border-radius: 6px;
+  font-size: 13px;
+  padding: 7px 10px;
+  background: #f4f6f8;
+  text-align: left;
+}
+.arm-topics [aria-pressed="true"] {
+  background: #fff0e4;
+  color: #bf480a;
+  font-weight: 600;
+}
+.arm-result {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  padding: 12px 0 8px;
+}
+.arm-result > div,
+.arm-matrix > div {
+  overflow-x: auto;
+  max-width: 100%;
+  padding: 4px 1px;
+}
+.arm-numbers {
+  color: #10598e;
+}
+.arm-result .katex {
+  font-size: 1.3em;
+}
+.arm-hint,
+.arm-matrix p {
+  margin: 0;
+  color: #4b5969;
+  line-height: 1.7;
+  font-size: 14px;
+}
+#armLab .arm-more {
+  margin: 0;
+  padding: 0 20px 12px;
+}
+.arm-more summary {
+  font-weight: 550;
+  color: #345879;
+}
+.arm-more summary:before {
+  content: "＋";
+}
+.arm-more[open] summary:before {
+  content: "−";
+}
+.arm-matrix {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  padding: 15px 0;
+}
+.arm-matrix p,
+.arm-matrix > div:last-child {
+  grid-column: 1/-1;
+}
+.arm-source {
+  border-top: 1px solid #e5ebf0;
+  color: #647181;
+  background: #f8fafb;
+  font-size: 12px;
+  padding: 10px 20px;
+  line-height: 1.7;
+}
+.arm-source a {
+  text-decoration: underline;
+}
+.arm-link {
+  margin-top: 10px;
+  color: #b94a13;
+  font-size: 14px;
+}
+body.show-arm {
+  overflow: hidden;
+}
+#armLab.arm-wide {
+  position: fixed;
+  inset: 0;
+  overflow-y: auto;
+  z-index: 120;
+  background: white;
+  border-radius: 0;
+  margin: 0;
+}
+.arm-wide .arm-window {
+  min-height: clamp(340px, calc(100dvh - 358px), 900px);
+}
+.arm-wide .arm-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: white;
+}
+@container (max-width:850px) {
+  .arm-camera {
+    gap: 10px;
+    padding: 10px 10px 0;
+  }
+  .arm-pose {
+    gap: 9px 10px;
+    padding: 12px;
+  }
+  .arm-pose > div:first-child span {
+    display: none;
+  }
+  .arm-quat {
+    font-size: 12px;
+  }
+  .arm-matrix {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container (max-width:715px) {
+  .arm-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .arm-controls {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    padding: 12px;
+    gap: 9px;
+  }
+  .arm-window {
+    min-height: clamp(275px, 83cqw, 400px);
+  }
+  .arm-wide .arm-window {
+    min-height: 40dvh;
+  }
+  .arm-lesson,
+  #armLab .arm-more,
+  .arm-source {
+    padding-inline: 13px;
+  }
+  .arm-head {
+    padding: 10px 12px;
+  }
+  .arm-head strong {
+    font-size: 14px;
+    gap: 6px;
+  }
+  .arm-joint {
+    padding: 1px 6px;
+    min-height: 34px;
+  }
+  .arm-xyz {
+    font-size: 13px;
+  }
+  .arm-quat {
+    font-size: 11px;
+  }
+  .arm-pose i {
+    margin-right: 3px;
+  }
+  .arm-result .katex {
+    font-size: 1.12em;
+  }
+}
+@container (max-width:420px) {
+  .arm-head small,
+  .arm-camera label {
+    font-size: 0;
+  }
+  .arm-head small {
+    display: none;
+  }
+  .arm-camera label {
+    gap: 0;
+  }
+  .arm-camera,
+  .arm-legend {
+    gap: 6px;
+  }
+  .arm-camera button {
+    padding: 0 5px;
+    min-width: 24px;
+  }
+  .arm-pose {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
+  }
+  .arm-pose > div:first-child span {
+    display: inline;
+  }
+  .arm-pose > div:nth-child(3) {
+    display: none;
+  }
+  .arm-instruction {
+    font-size: 11px;
+  }
+  .arm-head > div {
+    gap: 6px;
+  }
+  .arm-quat {
+    font-size: 10.5px;
+  }
+}
+.arm-step {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 3px;
+}
+.arm-step span {
+  margin-right: auto;
+}
+.arm-step button {
+  background: white;
+  border: 1px solid #dbe2e8;
+  padding: 4px 6px;
+  border-radius: 5px;
+  font-size: 12px;
+}
+.arm-focus .arm-trig {
+  overflow-x: auto;
+  min-height: 19px;
+}
+.arm-compact {
+  display: none;
+}
+@container (max-width:715px) {
+  .arm-compact {
+    display: block;
+    overflow-x: auto;
+    padding: 6px 10px;
+    color: #10598e;
+    text-align: center;
+    background: #edf6ff;
+    font-size: 12px;
+  }
+}
+@container (max-width:336px) {
+  .arm-step button {
+    padding-inline: 4px;
+  }
+  .arm-step span {
+    font-size: 11px;
+  }
+}

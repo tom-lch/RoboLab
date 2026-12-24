@@ -1,0 +1,30 @@
+[submodule "books/PythonRobotics"]
+	path = books/PythonRobotics
+	url = https://github.com/AtsushiSakai/PythonRobotics.git
+[submodule "books/ahundt-awesome-robotics"]
+	path = books/ahundt-awesome-robotics
+	url = https://github.com/ahundt/awesome-robotics.git
+[submodule "books/awesome-artificial-intelligence"]
+	path = books/awesome-artificial-intelligence
+	url = https://github.com/owainlewis/awesome-artificial-intelligence.git
+[submodule "books/awesome-human-robot-interaction"]
+	path = books/awesome-human-robot-interaction
+	url = https://github.com/Po-Jen/awesome-human-robot-interaction.git
+[submodule "books/awesome-robotic-tooling"]
+	path = books/awesome-robotic-tooling
+	url = https://github.com/Ly0n/awesome-robotic-tooling.git
+[submodule "books/awesome-robotics-libraries"]
+	path = books/awesome-robotics-libraries
+	url = https://github.com/jslee02/awesome-robotics-libraries.git
+[submodule "books/embodied-intelligence"]
+	path = books/embodied-intelligence
+	url = https://github.com/aresbit/embodied-intelligence.git
+[submodule "books/kiloreux-awesome-robotics"]
+	path = books/kiloreux-awesome-robotics
+	url = https://github.com/kiloreux/awesome-robotics.git
+[submodule "books/robotic-books"]
+	path = books/robotic-books
+	url = https://github.com/kang702/robotic-books.git
+[submodule "books/robotics-coursework"]
+	path = books/robotics-coursework
+	url = https://github.com/mithi/robotics-coursework.git
