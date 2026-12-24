@@ -1,0 +1,368 @@
+.deep-index {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 14px 0 28px;
+}
+.deep-index a {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font-weight: 550;
+  line-height: 1.45;
+}
+.deep-index small {
+  color: var(--muted);
+  font:
+    12px ui-monospace,
+    monospace;
+}
+.deep-index [aria-current],
+.deep-index a:hover {
+  color: #ad410b;
+  background: #fff5ed;
+  border-color: #f6c8a9;
+}
+#deep h3 {
+  margin: 28px 0 8px;
+}
+#deep h2 {
+  line-height: 1.45;
+}
+#deep,
+#deepLab,
+#deep h3 {
+  scroll-margin-top: 76px;
+}
+.deep-toc,
+.deep-buttons,
+.deep-head,
+.deep-head strong {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.deep-toc {
+  margin: 18px 0 8px;
+  gap: 8px 20px;
+}
+.deep-toc button,
+.deep-head button,
+#deep .research-tail a {
+  color: #175d84;
+  font-size: 14px;
+  text-align: left;
+  line-height: 1.6;
+}
+.deep-toc button:hover,
+.deep-head button:hover {
+  text-decoration: underline;
+}
+#deep pre {
+  margin: 16px 0;
+  padding: 14px;
+  max-height: 365px;
+  background: #202b3a;
+  color: #e8eff6;
+  overflow: auto;
+  font:
+    13px/1.8 ui-monospace,
+    monospace;
+  border-radius: 10px;
+}
+#deepLab {
+  margin: 24px 0;
+  padding: clamp(14px, 2.4vw, 28px);
+  border-radius: 14px;
+  border: 1px solid #cfdee9;
+  background: #f7fafc;
+}
+.deep-head {
+  justify-content: space-between;
+}
+.deep-head strong {
+  color: #174f75;
+  font-size: 18px;
+}
+.deep-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr));
+  gap: 18px 26px;
+  margin: 20px 0;
+}
+#deepLab label {
+  display: block;
+  font-size: 14px;
+  color: #394658;
+}
+#deepLab output {
+  float: right;
+  color: #0f618b;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+}
+#deepLab input,
+#deepLab select {
+  display: block;
+  margin: 9px 0 0;
+  width: 100%;
+  accent-color: #176b9e;
+}
+#deepLab select {
+  padding: 6px;
+  background: white;
+  border: 1px solid #cfdae4;
+  border-radius: 7px;
+}
+#deepLab textarea {
+  height: 90px;
+  font:
+    14px/1.6 ui-monospace,
+    monospace;
+}
+.deep-result {
+  border-top: 1px solid #d9e3eb;
+  padding-top: 8px;
+}
+.deep-chart {
+  width: min(100%, 680px);
+  display: block;
+  margin: 16px auto;
+}
+.deep-metrics {
+  display: flex;
+  gap: 10px 28px;
+  flex-wrap: wrap;
+  margin: 14px 0;
+}
+.deep-metrics div {
+  flex: 1 0 115px;
+  font-size: 13px;
+  color: #5c6675;
+}
+.deep-metrics b {
+  display: block;
+  margin-top: 6px;
+  color: #164d73;
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+#deepLab .formula {
+  background: #fff;
+}
+#deepLab table {
+  width: 100%;
+  text-align: left;
+  border-collapse: collapse;
+  margin-top: 14px;
+  font-size: 14px;
+}
+#deepLab td,
+#deepLab th {
+  padding: 10px 6px;
+  border-bottom: 1px solid #dae5ed;
+}
+#deepLab .deep-result > table tr:first-child td {
+  color: #155c85;
+  font-weight: bold;
+}
+#deepLab .action {
+  margin-top: 12px;
+  line-height: 1.5;
+  text-align: left;
+}
+#deepLab .action:disabled {
+  background: #516474;
+}
+@media (max-width: 670px) {
+  .deep-index {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .deep-index a {
+    padding: 10px 6px;
+    font-size: 13px;
+    gap: 6px;
+  }
+  #deepLab table {
+    font-size: 12px;
+  }
+  #deepLab .action {
+    font-size: 13px;
+  }
+  #deepLab .formula {
+    font-size: 14px;
+  }
+}
+#deepLab .deep-head strong {
+  flex-wrap: nowrap;
+  line-height: 1.5;
+}
+#deepLab [data-predict] {
+  margin: 0 0 16px;
+}
+#deepLab a.action:hover {
+  color: white;
+  background: #42474e;
+}
+#armLab [data-return-lab] {
+  color: #175d84;
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+.path-view {
+  position: relative;
+  height: clamp(300px, 42vw, 420px);
+  background: linear-gradient(145deg, #fff, #ecf3f9);
+  overflow: hidden;
+  border-radius: 10px;
+}
+.path-view canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.path-key,
+.timing-legend {
+  margin: 12px auto 16px;
+  text-align: center;
+  line-height: 1.7;
+  font-size: 13px;
+  color: #465973;
+}
+.motion-joints {
+  display: grid;
+  gap: 5px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  text-align: center;
+  font-size: 13px;
+  color: #516474;
+  font-variant-numeric: tabular-nums;
+}
+.motion-joints span {
+  background: white;
+  border-radius: 6px;
+  padding: 8px 0;
+}
+.motion-joints b {
+  display: block;
+  margin-top: 5px;
+  color: #164d73;
+}
+.motion-table {
+  overflow-x: auto;
+  font-variant-numeric: tabular-nums;
+}
+#deepLab .motion-table table {
+  min-width: 485px;
+}
+.motion-table caption {
+  text-align: left;
+  margin: 10px 0;
+  color: #465973;
+}
+#deepLab .motion-table tr[aria-current="true"] > * {
+  font-weight: 650;
+  background: #e1f0fa;
+  color: #155c85;
+}
+.timing-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  justify-content: center;
+}
+.timing-legend span:before {
+  content: "";
+  display: inline-block;
+  background: #9fadc1;
+  width: 10px;
+  height: 10px;
+  margin-right: 5px;
+  border-radius: 2px;
+}
+.timing-legend span:nth-child(2):before {
+  background: #216a9e;
+}
+.timing-legend span:nth-child(3):before {
+  background: #28a288;
+}
+.timing-legend span:nth-child(4):before {
+  background: #d55018;
+  border-radius: 50%;
+}
+.timing-plot {
+  display: block;
+  width: 100%;
+  max-width: 780px;
+  margin: auto;
+}
+#deepLab label:has(input:disabled) {
+  opacity: 0.6;
+}
+#deep {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 670px) {
+  .motion-joints {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.path-plot {
+  margin: 20px auto;
+  max-width: 630px;
+  line-height: 1.6;
+  text-align: center;
+  color: #425770;
+  font-size: 14px;
+}
+.path-plot svg {
+  display: block;
+  width: 100%;
+}
+.path-labels {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 13px;
+}
+.path-labels span:before {
+  content: "";
+  display: inline-block;
+  vertical-align: middle;
+  width: 12px;
+  height: 3px;
+  background: currentColor;
+  margin-right: 4px;
+}
+.path-labels [aria-current] {
+  font-weight: 750;
+}
+@media (max-width: 670px) {
+  .path-labels {
+    gap: 4px 9px;
+    font-size: 12px;
+  }
+  .path-labels span:before {
+    width: 7px;
+  }
+  .timing-plot text {
+    font-size: 19px;
+  }
+  #deepLab .motion-table table {
+    min-width: 0;
+    font-size: 11px;
+  }
+  #deepLab .motion-table td,
+  #deepLab .motion-table th {
+    padding: 9px 2px;
+    overflow-wrap: normal;
+    line-height: 1.5;
+  }
+  #deepLab .motion-table th:first-child {
+    white-space: nowrap;
+  }
+}

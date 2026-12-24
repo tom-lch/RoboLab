@@ -1,6 +1,6 @@
 // The 14 original OBJ meshes live in arm-data.js. The gripper below is a
 // separate classroom tool attached to link7, with its tip at z = 160 mm.
-const armView = (() => {
+function createArmView() {
   const colors = ["#df433d", "#06946a", "#236ed7"];
   const geometry = [...parts];
   function box(cx, cy, cz, w, d, h, white = false) {
@@ -33,7 +33,7 @@ const armView = (() => {
     box(s * 37, 0, 126, 13, 23, 40);
     box(s * 31, 0, 152, 25, 23, 16);
   }
-  // One persistent GPU context across route changes, never a network fetch.
+  // Each viewer reuses its GPU context across route changes.
   const surface = document.createElement("canvas");
   let gpu;
   function initGPU() {
@@ -238,7 +238,8 @@ const armView = (() => {
     const c = layer(el.lastElementChild, w, h, dpr);
     const screen = origins.map((o) => pr.pt(o.p));
     if (marks) {
-      const { point, radius, path } = marks;
+      const { point, radius, path, chord } = marks;
+      if (chord) line(c, pr.pt(chord[0]), pr.pt(chord[1]), "#176b9e", 2, [5, 4]);
       if (path)
         for (let j = 1; j < path.length; j++) line(c, pr.pt(path[j - 1]), pr.pt(path[j]), "#a14fc3", 2);
       if (point) {
@@ -320,4 +321,5 @@ const armView = (() => {
     return hits;
   }
   return { draw };
-})();
+}
+const armView = createArmView();

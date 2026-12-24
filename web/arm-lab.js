@@ -318,4 +318,20 @@ function mountArm(lesson) {
     document.body.classList.remove("show-arm");
   };
   drawArm();
+  // Preview a workshop's FK result without changing a stored pose.
+  return (angles) => {
+    if (closed || angles.length !== 7 || !angles.every((a, i) =>
+      Number.isFinite(a) && a >= chain[i][3][0] && a <= chain[i][3][1])) return;
+    if (!find("[data-return-lab]")) {
+      const back = document.createElement("button");
+      back.dataset.go = "deepLab";
+      back.dataset.returnLab = "";
+      back.textContent = "返回原理实验 ↓";
+      find(".arm-lesson").prepend(back);
+    }
+    q = [...angles];
+    poseSelect.value = "manual";
+    view.selected = 1;
+    request();
+  };
 }

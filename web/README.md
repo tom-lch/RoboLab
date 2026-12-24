@@ -20,7 +20,7 @@
 
 课程检查还会验证研究专题引用的本地文档。首次克隆后，若尚未下载参考资料，请在项目根目录执行 `git submodule update --init --depth 1 books/embodied-intelligence`，只需这一个子模块即可运行检查。
 
-在项目根目录运行 `node web/check-course.cjs` 可检查分课公式、四元数和雅可比的有限差分结果。安装了 Node.js、Python、MuJoCo 和 NumPy 时，可运行 `python web/check-arm.py`，或使用 `uv run --no-project --with mujoco python web/check-arm.py`。该脚本校验原始 XML 与 OBJ 的摘要及关节限位，在 107 组姿态上对比浏览器和 MuJoCo 的各连杆坐标系、TCP、四元数对应的旋转矩阵和几何雅可比。
+在项目根目录运行 `node web/check-course.cjs` 可检查分课公式、四元数和雅可比的有限差分结果。安装了 Node.js、Python、MuJoCo 和 NumPy 时，可运行 `python web/check-arm.py`，或使用 `uv run --no-project --with mujoco python web/check-arm.py`。该脚本校验原始 XML 与 OBJ 的摘要及关节限位，在 107 组基础姿态和 808 组路径样本上对比浏览器和 MuJoCo 的各连杆坐标系、TCP、四元数对应的旋转矩阵和几何雅可比。
 
 ## 具身智能研究专题
 
@@ -46,3 +46,5 @@
 - [逐节推导与算例](chapters.js)和[本周复盘](cases.js)按周课地址关联。[阅读与练习组件](reader.js)负责绘图、数值核对及笔记导出。课内两道试算和一次复盘共三分，扩展复现也有三分，两组取较高分，再加两道测验。原有勾选记录保留。试算保存最近一次提交，复盘与普通笔记分别保存、一起导出。
 - 第 23、24 周的「实战任务」调用本地 `trial()` 重算随机噪声组 04 号的两种估计，沿用第 7 天的简化模型。固定偏差为零时与基线表对应。该实验与页首用于讲解事件和分位数的合成时序分开计时。运行 `node web/check-course.cjs` 可检查周课顺序、公式、试算范围及取放结果，无需安装额外包。
 - 第 19–22 周演示折扣回报、闭环偏差、多峰动作与语言指代，页面没有加载训练权重。第 23 周提供事件回放范例，第 24 周用 20 个合成样本练习配对统计。默认 A、B 分别成功 15 和 20 次，终态耗时 P95 分别为 120 和 150 ms。完整仿真、模型训练和自有数据的评测由学习者在练习中实现。
+
+- [运动与时序实验](motion-control.js)复用七轴运动学和三维视图，在两个场景中对比 MoveJ、MoveL、MovePTP 和 MoveC。笛卡尔路径以固定朝向和阻尼最小二乘逆解生成。时序实验用 40 次模拟发布演示 RT 和 NRT 的时间预算。两者都不连接设备，不能用于推断实际控制器插值、允许时延或故障阈值。

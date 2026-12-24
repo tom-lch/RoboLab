@@ -18,9 +18,36 @@ const scripts = [
   "cases",
   "chapters",
   "research",
+  "deep-lessons",
+  "motion-control",
+  "deep-labs",
+  "mastery",
 ];
 const code = scripts.map((name) => fs.readFileSync(__dirname + "/" + name + ".js", "utf8")).join("\n");
 const {
+  knowledge,
+  masteryBranches,
+  knowledgeInputs,
+  mindTree,
+  conceptGraph,
+  chapterPicker,
+  guideRoute,
+  masteryExport,
+  pathSeries,
+  timingTrace,
+  deepTopics,
+  deepLabs,
+  deepArticle,
+  deepResult,
+  sweepRows,
+  trainSweep,
+  planSweep,
+  skillGate,
+  skillDataset,
+  trainSkills,
+  servoTrace,
+  motionStep,
+  contactTrace,
   researchTopics,
   researchPose,
   researchDemo,
@@ -48,7 +75,7 @@ const {
   evaluate,
 } = vm.runInNewContext(
   code +
-    "\nlet day=0; ({researchTopics,researchPose,researchDemo,researchArticle,chain,poses,armState,armQuaternion,armLesson,forward,lessons,units,quizzes,tasks,inlineMath,chapters,casesByWeek,coursePath,render(i){day=i;units[i].forEach(readUnit)},solveProbe,observations,trial,add,mean,evaluate})",
+    "\nlet day=0; ({pathSeries,timingTrace,knowledge, masteryBranches, knowledgeInputs, mindTree, conceptGraph, chapterPicker, guideRoute, masteryExport,deepTopics, deepLabs, deepArticle, deepResult, sweepRows, trainSweep, planSweep, skillGate, skillDataset, trainSkills, servoTrace, motionStep, contactTrace,researchTopics,researchPose,researchDemo,researchArticle,chain,poses,armState,armQuaternion,armLesson,forward,lessons,units,quizzes,tasks,inlineMath,chapters,casesByWeek,coursePath,render(i){day=i;units[i].forEach(readUnit)},solveProbe,observations,trial,add,mean,evaluate})",
   { katex, link: String, esc: String, icon: () => "", num: String },
 );
 for (const track of ["arm", "nav"]) {
@@ -189,3 +216,191 @@ for (const t of researchTopics) {
 console.log(
   "Verified " + researchTopics.length + " research modules and " + papers.size + " distinct paper IDs.",
 );
+
+const sweeps = sweepRows();
+assert.equal(sweeps.length, 120);
+assert.equal(new Set(sweeps.map((r) => r.episode_id)).size, 10);
+for (const [i, r] of sweeps.entries()) {
+  assert.ok(Math.abs(r.delta_j1_deg - ((r.next.q_rad[0] - r.state.q_rad[0]) * 180) / Math.PI) < 1e-8);
+  if (i % 12) assert.deepEqual(r.state, sweeps[i - 1].next);
+}
+const trained = trainSweep(sweeps, 20, 0);
+assert.ok(Math.abs(trained.w - 6.63) < 0.15);
+assert.ok(trained.mae < 0.5);
+assert.ok(trainSweep(sweeps, 20, 1).mae > trained.mae + 1);
+for (let angle = -8; angle <= 8; angle++) {
+  let a = angle;
+  for (let i = 0; i < 8; i++) {
+    const plan = planSweep(a, trained.w, 3, 1);
+    a += plan.first;
+    assert.ok(Math.abs(a) <= 8);
+  }
+  assert.equal(a, 0);
+}
+const valid = { skill: "align", object_id: "cup_blue", scene: 17 };
+assert.equal(skillGate(JSON.stringify(valid), 0), null);
+for (const bad of [
+  "{",
+  "null",
+  "{}",
+  JSON.stringify({ ...valid, scene: 16 }),
+  JSON.stringify({ ...valid, q: [] }),
+  JSON.stringify({ ...valid, skill: "close" }),
+])
+  assert.ok(skillGate(bad, 0));
+for (const scene of [1, 2, 3]) assert.ok(skillGate(JSON.stringify(valid), scene));
+assert.equal(skillDataset().length, 18);
+for (let scene = 0; scene <= 3; scene++) {
+  const { loss, request } = trainSkills(scene, 30);
+  assert.ok(loss < trainSkills(scene, 0).loss);
+  assert.equal(request.skill, ["align", "clarify", "observe", "align"][scene]);
+  assert.equal(skillGate(JSON.stringify(request), scene) === null, scene === 0);
+}
+for (const row of skillDataset()) {
+  const action = row.messages.at(-1).content;
+  assert.equal(skillGate(action, row.scenario) === null, row.scenario === 0);
+}
+assert.ok(Math.abs(contactTrace([10, 0.05, 0]).at(-1) - 5) < 1e-5);
+assert.equal(contactTrace([10, 0.05, 1])[2], 5);
+assert.ok(Math.abs(servoTrace([1, 40, 5, 0, 0.3, 0, 6]).q.at(-1) - 0.18) < 0.001);
+assert.ok(Math.abs(motionStep([0, 60, 0, 200]).vy - 60) < 1e-8);
+for (const t of deepTopics) {
+  assert.ok(lessons.some((l) => l.hash === "week" + t.week));
+  assert.ok(deepArticle(t).includes('id="deepLab"'));
+  const params = deepLabs[t.id].fields;
+  for (const pick of ["min", "default", "max"]) {
+    const values = params.map(([, lo, hi, init]) =>
+      Array.isArray(lo)
+        ? pick === "min"
+          ? 0
+          : pick === "max"
+            ? lo.length - 1
+            : hi
+        : pick === "min"
+          ? lo
+          : pick === "max"
+            ? hi
+            : init,
+    );
+    const { html, q } = deepResult(t.id, values, sweeps, JSON.stringify(valid));
+    assert.doesNotMatch(html, /NaN|Infinity|undefined|katex-error/);
+    if (q) assert.ok(q.every((v, j) => v >= chain[j][3][0] && v <= chain[j][3][1]));
+  }
+}
+console.log(
+  "Verified " +
+    deepTopics.length +
+    " workshops, command checks, 120 FK transitions, model fit and 17 closed-loop starts.",
+);
+
+// Verify routes, goals, dependencies and both interactive diagrams for every branch.
+const expectedNodes = [
+  ...lessons.map((l) => l.hash),
+  ...researchTopics.map((t) => "research-" + t.id),
+  ...deepTopics.map((t) => "deep-" + t.id),
+].sort();
+assert.deepEqual([...knowledge.keys()].sort(), expectedNodes);
+assert.deepEqual(Object.keys(masteryBranches).sort(), expectedNodes);
+assert.deepEqual(Object.keys(knowledgeInputs).sort(), expectedNodes);
+let totalGoals = 0,
+  edgeCount = 0;
+const visited = new Set();
+function visitChapter(id, path = new Set()) {
+  if (visited.has(id)) return;
+  assert.ok(!path.has(id), "circular dependency at " + id);
+  path.add(id);
+  for (const source of Object.keys(knowledge.get(id).inputs)) visitChapter(source, path);
+  path.delete(id);
+  visited.add(id);
+}
+for (const [id, node] of knowledge) {
+  visitChapter(id);
+  for (const mode of ["mind", "graph", "list"]) {
+    const route = guideRoute("#" + mode + "-" + id);
+    assert.equal(route.mode, mode);
+    assert.equal(route.id, id);
+  }
+  const exported = masteryExport({ [id]: [node.goals[0].label] });
+  assert.equal(exported.match(/- \[x\]/g).length, 1);
+  assert.equal(exported.match(/- \[ \]/g).length, node.goals.length - 1);
+  assert.ok(node.branches.length >= 2 && node.goals.length >= 4, id);
+  assert.equal(new Set(node.goals.map((g) => g.label)).size, node.goals.length, id);
+  const i = lessons.findIndex((l) => l.hash === id);
+  const targets = new Set(node.goals.map((g) => g.target));
+  if (i >= 0) {
+    assert.deepEqual(
+      [...targets],
+      Array.from(units[i], (_, k) => "unit" + k),
+      id,
+    );
+  } else {
+    const d = deepTopics.find((t) => "deep-" + t.id === id);
+    const html = d ? deepArticle(d) : researchArticle(researchTopics.find((t) => "research-" + t.id === id));
+    for (const anchor of targets) assert.ok(html.includes('id="' + anchor + '"'), id + " " + anchor);
+    assert.equal(targets.size, d ? d.text.match(/^## /gm).length : 4, id);
+  }
+  for (const g of node.goals) {
+    assert.ok(g.outcome.length >= 12, id);
+    inlineMath(g.outcome);
+  }
+  const dependencies = Object.entries(node.inputs);
+  const related = dependencies.length + Object.keys(node.uses).length;
+  assert.ok(related > 0, id);
+  for (const [source, via] of dependencies) {
+    assert.ok(via.length > 0 && knowledge.get(source).uses[id] === via, id);
+  }
+  assert.equal(mindTree(node, 0).match(/data-leaf=/g)?.length, node.goals.length, id);
+  assert.equal(conceptGraph(node).match(/data-node=/g)?.length, related, id);
+  assert.equal(chapterPicker(node).match(/<option /g).length, knowledge.size);
+  totalGoals += node.goals.length;
+  edgeCount += dependencies.length;
+}
+console.log(
+  `Verified ${knowledge.size} chapter maps, ${totalGoals} mastery goals and ${edgeCount} directed knowledge links.`,
+);
+
+for (let scene = 0; scene < 2; scene++) {
+  const start = forward(poses.above).tcp,
+    end = forward(scene ? poses.pick : poses.end).tcp;
+  const dist = (a, b) => Math.hypot(...a.map((v, i) => v - b[i]));
+  for (let mode = 0; mode < 4; mode++) {
+    const path = pathSeries(scene, mode);
+    const frames = path.samples;
+    assert.equal(frames.length, 101);
+    assert.ok(dist(frames[0].tcp, start) < 1e-4 && dist(frames.at(-1).tcp, end) < 1e-4);
+    for (const [i, { q, tcp, s }] of frames.entries()) {
+      assert.ok(q.every((v, j) => v >= chain[j][3][0] && v <= chain[j][3][1]));
+      if (i) assert.ok(dist(q, frames[i - 1].q) < 0.06);
+      if (mode === 1)
+        assert.ok(
+          dist(
+            tcp,
+            start.map((v, j) => v + s * (end[j] - v)),
+          ) < 1e-4,
+        );
+      if (mode === 3) {
+        const center = start.map(
+          (v, j) => (v + end[j]) / 2 + (path.h - path.radius) * (scene ? [-1, 0, 0] : [0, 0, 1])[j],
+        );
+        assert.ok(Math.abs(dist(tcp, center) - path.radius) < 1e-4);
+      }
+    }
+    if (mode === 1 || mode === 3) assert.ok(path.turn < 1e-4);
+    if (mode === 1) assert.ok(path.deviation < 1e-4);
+    if (mode === 3) assert.ok(Math.abs(path.deviation - path.h) < 1e-4);
+    if (mode === 0 || mode === 2) assert.ok(path.deviation > 5);
+  }
+  assert.ok(dist(pathSeries(scene, 0).samples.at(-1).q, pathSeries(scene, 2).samples.at(-1).q) > 0.1);
+}
+const clockExample = (mode, stall) => timingTrace([mode, 20, 0.35, 0.15, 0.2, stall, 100]);
+assert.equal(clockExample(0, 0).late, 0);
+const delayed = clockExample(0, 2);
+assert.equal(delayed.trace.length, 40);
+assert.equal(delayed.late, 3);
+assert.equal(delayed.worst, delayed.trace[19].age);
+assert.equal(delayed.trace[20].start, delayed.trace[19].arrived - 0.15);
+assert.equal(delayed.trace[22].late, false);
+assert.ok(Math.abs(delayed.drift - delayed.worst * 0.1) < 1e-10);
+assert.equal(clockExample(1, 2).late, 0);
+assert.equal(timingTrace([0, 20, 0.85, 0.15, 0, 0, 100]).late, 0);
+console.log("Verified 808 movement samples, circular and linear constraints, RT backlog and NRT timing.");

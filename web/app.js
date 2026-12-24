@@ -158,8 +158,13 @@ function render() {
   disposeArm();
   stopLab();
   document.body.classList.remove("menu", "expanded");
-  const reading = researchTopics.find((t) => location.hash === "#research-" + t.id);
-  day = lessons.findIndex((l) => (reading ? l.n === reading.week : l.hash === location.hash.slice(1)));
+  const guide = guideRoute(location.hash);
+  const chapterHash = guide ? "#" + guide.id : location.hash;
+  const reading = researchTopics.find((t) => chapterHash === "#research-" + t.id);
+  const topicHash = chapterHash === "#deep-jepa-plan" ? "#deep-jepa" : chapterHash;
+  const workshop = deepTopics.find((t) => topicHash === "#deep-" + t.id);
+  const host = workshop || reading;
+  day = lessons.findIndex((l) => l.hash === (host ? "week" + host.week : chapterHash.slice(1)));
   if (day < 0) day = lessons.findIndex((l) => l.n === 1);
   const lesson = lessons[day],
     advanced = day >= 7;
@@ -170,8 +175,21 @@ function render() {
   const next = adjacentLesson(1);
   const cta = !next ? "学习总结" : day === 6 ? "进入进阶" : advanced ? "下一周" : "下一天";
   const hours = advanced ? 6 : 5;
+  const deep = deepTopics.find((t) => lesson.hash === "week" + t.week);
+  const relatedId = {
+    day4: "servo", day6: "data", week6: "servo", week9: "motion",
+    week12: "motion", week19: "jepa", week21: "jepa", week23: "data",
+  }[lesson.hash];
+  const related = deep || deepTopics.find((t) => t.id === relatedId);
+  const controlLinks = {
+    day2: ["moves"], day4: ["moves", "timing"], day5: ["timing"],
+    week7: ["timing"], week8: ["motion", "timing"], week11: ["moves"],
+    week14: ["moves", "timing"], week17: ["timing"], week18: ["moves", "llm"],
+    week22: ["timing"],
+  }[lesson.hash] || [];
+  const shortcuts = deepTopics.filter((t) => lesson.hash === "week1" || t === related || controlLinks.includes(t.id));
   const back = advanced ? "上一周" : "上一天";
-  document.title = (reading?.name || days[day][1]) + " · RoboLab";
+  document.title = (host?.name || days[day][1]) + " · RoboLab";
   rail();
   $("#bar").innerHTML =
     `<button class="mobile" data-act="menu" aria-label="课程目录">${icon("menu", 22)}</button>
@@ -205,13 +223,18 @@ function render() {
   $("#page").innerHTML = `<div class="intro ${advanced ? "advanced" : ""}">
  <div class="meta"><b>${badge}</b><span class="lesson-stats"><i></i>${icon("clock-3", 16)} ${state.short ? 2 : hours} 小时 <i></i>${icon("layers", 16)} ${units[day].length} 个知识点</span></div>
  <h1>${title}</h1><p>${desc}</p>
+ ${shortcuts.length ? `<div class="research-shortcuts">原理与实践
+    ${shortcuts.map((t) =>
+      `<a href="#deep-${t.id}">${t.name}${icon("arrow-up-right", 13)}</a>`).join("")}</div>` : ""}
  ${lesson.n >= 17 || day === 5 ? `<div class="research-shortcuts">研究专题 ${researchTopics.map((t) => `<a href="#research-${t.id}">${t.name}${icon("arrow-up-right", 13)}</a>`).join("")}</div>` : ""}
  <div class="arrows"><button title="${back}" aria-label="${back}" data-act="prev" ${day && lesson.n !== 1 ? "" : "disabled"}>${icon("chevron-left")}</button><button data-act="${next ? "next" : "summary"}">${cta}${icon("arrow-right", 17)}</button></div></div>
+ ${guideSlot(lesson.hash)}
  <div class="tabs">${sections.map(([id, ic, lab]) => `<button data-go="${id}">${icon(ic)}${lab}</button>`).join("")}</div>
  <section id="lab"><div id="armLab"></div><div class="sim" id="sim"></div><div id="insight"></div></section>
  <section id="learn"><h2>知识精讲</h2>
  ${readingMenu()}${units[day].map(readUnit).join("")}
  ${researchArticle(researchFor(lesson))}
+ ${deepArticle(deep)}
  <h3 class="sub">对照阅读</h3><div class="refs">${refs[day].map(link).join("")}${relatedDay ? `<a href="#day${relatedDay}">${icon("code-xml", 16)}${lesson.n === 20 ? "行为克隆示例" : lesson.n === 14 ? "七轴跟踪示例" : days[relatedDay - 1][0]} · 七天实战${icon("arrow-right", 15)}</a>` : ""}</div></section>
  <section id="work"><h2>实战任务 <small>${state.short ? "2 小时精简版" : hours + " 小时完整版"}</small></h2>
  ${advanced ? readingWork() : ""}
@@ -239,11 +262,16 @@ function render() {
      : ""
  }
  <footer><button data-act="top">${icon("arrow-up")}回到顶部</button><button class="action" data-act="${next ? "next" : "summary"}">${cta + (next ? " · " + days[next][0] : "")}${icon("arrow-right")}</button></footer>`;
+  mountGuides(guide);
   setupLab();
-  mountArm(lesson);
+  const previewPose = mountArm(lesson);
+  mountDeepLab(previewPose);
   mountProbes();
   questions();
-  if (reading) $("#research").scrollIntoView({ behavior: "instant" });
+  if (guide) $("#guide-" + guide.id).scrollIntoView({ behavior: "instant" });
+  else if (location.hash === "#deep-jepa-plan") $("#deepLab").scrollIntoView({ behavior: "instant" });
+  else if (workshop) $("#deep").scrollIntoView({ behavior: "instant" });
+  else if (reading) $("#research").scrollIntoView({ behavior: "instant" });
   else window.scrollTo(0, 0);
   activeTab();
 }
@@ -283,6 +311,16 @@ function search() {
   field.oninput = () => {
     const word = field.value.trim().toLowerCase();
     let html = "";
+    if (word) {
+      for (const node of knowledge.values()) {
+        const goal = node.goals.find((g) => (g.label + " " + g.outcome).toLowerCase().includes(word));
+        if (goal) html += `<button data-guide-hit="${node.id}"><small>${node.tag} · 掌握清单</small>${goal.label}${icon("arrow-up-right",15)}</button>`;
+      }
+    }
+    for (const t of deepTopics) {
+      if (word && (t.name + t.title + t.text).toLowerCase().includes(word))
+        html += `<button data-deep="${t.id}"><small>原理与实践</small>${t.name}${icon("arrow-up-right", 15)}</button>`;
+    }
     if (word)
       for (const t of researchTopics) {
         if (JSON.stringify(t).toLowerCase().includes(word)) {
@@ -348,12 +386,12 @@ const actions = {
         .map(
           (i) => "# " + lessonName(i) + " " + days[i][1] + "\n\n" + (state.notes[i] || "") + reviewExport(i),
         )
-        .join("\n\n"),
+        .join("\n\n") + masteryExport(state.mastery),
     ),
   library: () =>
     popup(
       "课程资料库",
-      `<h3>具身智能研究专题</h3>${researchIndex()}<p>专题讲义和三维实验可离线学习。以下资料在新标签页打开，在线原文需要联网。</p>${orderedLessons()
+      `<h3>原理与实践</h3>${deepIndex()}<h3>具身智能研究专题</h3>${researchIndex()}<p>专题讲义和三维实验可离线学习。以下资料在新标签页打开，在线原文需要联网。</p>${orderedLessons()
         .map(
           (i) =>
             `<h3>${lessonName(i)} · ${days[i][0]}</h3><div class="refs">${refs[i].map(link).join("")}</div>`,
@@ -389,6 +427,23 @@ const actions = {
   },
 };
 document.addEventListener("click", (e) => {
+  const hit = e.target.closest("[data-guide-hit]");
+  if (hit) {
+    actions.close();
+    const id = hit.dataset.guideHit;
+    history.pushState(null, "", "#list-" + id);
+    render();
+    return;
+  }
+  const workshop = e.target.closest('a[href^="#deep-"], [data-deep]');
+  if (workshop) {
+    e.preventDefault();
+    if ($("#modal").open) actions.close();
+    const hash = workshop.hash || "#deep-" + workshop.dataset.deep;
+    if (location.hash === hash) go("deep");
+    else location.hash = hash;
+    return;
+  }
   const reading = e.target.closest('a[href^="#research-"], [data-reading]');
   if (reading) {
     e.preventDefault();

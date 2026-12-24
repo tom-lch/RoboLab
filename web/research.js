@@ -233,8 +233,13 @@ function researchArticle(t) {
     <div class="research-caption">具身智能研究专题　/　第 ${t.week} 周选读</div>
     ${researchIndex(t)}
     <h2>${t.title}</h2><p>${t.lead}</p>
+    ${guideSlot("research-" + t.id)}
     <div class="research-flow">${t.stages.map((step, i) => `<span>${i ? icon("arrow-right", 16) : ""}${step}</span>`).join("")}</div>
-    <div class="research-title"><h3>研究脉络</h3><small>按预印本首次公开时间排列 · 点击论文名读原文</small></div>
+    <div class="research-shortcuts">动手实践
+      <a href="#deep-data">制作训练数据 →</a>
+      <a href="#deep-${t.id === "llm" ? "llm" : "jepa"}">${t.id === "llm" ? "微调与技能执行" : "训练预测器与动作规划"} →</a>
+    </div>
+    <div class="research-title" id="researchPart0"><h3>研究脉络</h3><small>按预印本首次公开时间排列 · 点击论文名读原文</small></div>
     <ol class="paper-list">${t.papers
       .map(
         ([id, name, change, body]) => `<li>
@@ -245,11 +250,11 @@ function researchArticle(t) {
       .join("")}</ol>
     <div class="paper-result"><strong>${label}</strong><p>${comment}</p>
       <a target="_blank" rel="noopener" href="${url}">${cite} ${icon("arrow-up-right", 15)}</a></div>
-    <h3>${t.concept}</h3><p>${inlineMath(t.explanation)}</p>${equation(t.theory)}<p>${inlineMath(t.reasoning)}</p>
-    <h3>Rizon 4 实验 · ${t.lab}</h3><p>${inlineMath(t.example)}</p>${equation(t.model)}
+    <h3 id="researchPart1">${t.concept}</h3><p>${inlineMath(t.explanation)}</p>${equation(t.theory)}<p>${inlineMath(t.reasoning)}</p>
+    <h3 id="researchPart2">Rizon 4 实验 · ${t.lab}</h3><p>${inlineMath(t.example)}</p>${equation(t.model)}
     <button class="action" data-show-arm="2" data-go="armLab" data-example>${icon("box", 17)}载入三维对照实验</button>
     <p class="watch">实验使用七轴几何和手工构造的评分，载入时会设置示例姿态。无需模型权重，读数仅供验证上述原理。</p>
-    <h3>怎样验证研究假设</h3><p>${t.task}</p>
+    <h3 id="researchPart3">怎样验证研究假设</h3><p>${t.task}</p>
     <details><summary>${icon("lightbulb", 17)}${t.question}${icon("chevron-down", 16)}</summary><p>${t.answer}</p></details>
     <details class="research-combine"><summary>${icon("layers", 17)}综合研究题 · 怎样知道哪一部分真的有用？${icon("chevron-down", 16)}</summary>
       <p>把三个专题放进同一个“取蓝杯”实验。语言模块选目标或技能，视觉编码器把当前帧和目标图变成特征，动作条件预测器比较候选序列的后果。这里给出一种可检验的组合，三个模块也可独立使用。</p>
