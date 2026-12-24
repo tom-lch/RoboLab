@@ -234,8 +234,21 @@ function attachPathViewer(root, readResult) {
   function schedule() {
     if (!frame && el.isConnected) frame = requestAnimationFrame(renderPath);
   }
-  const cameraView = { az: -0.25, elv: 0.38 };
-  if (root.dataset.lab === "ibvs") {
+  const home = root.dataset.lab === "pick" ? { az: -0.82, elv: 0.55 } : { az: -0.25, elv: 0.38 };
+  const cameraView = { ...home };
+  const orbit = el.hasAttribute("tabindex");
+  const closeUp = root.querySelector("[data-zoom]");
+  const axes = root.querySelector("[data-axes]");
+  const enabled = (button) => button?.getAttribute("aria-pressed") === "true";
+  for (const button of [closeUp, axes]) {
+    if (!button) continue;
+    button.onclick = () => {
+      button.setAttribute("aria-pressed", String(!enabled(button)));
+      schedule();
+    };
+    root.querySelector("[data-reset]").addEventListener("click", () => button.setAttribute("aria-pressed", "false"));
+  }
+  if (orbit) {
     let drag;
     function rotate(az, elv) {
       cameraView.az = az;
@@ -264,9 +277,9 @@ function attachPathViewer(root, readResult) {
       if (!delta && e.key !== "Home") return;
       e.preventDefault();
       if (delta) rotate(cameraView.az + delta[0], cameraView.elv + delta[1]);
-      else rotate(-0.25, 0.38);
+      else rotate(home.az, home.elv);
     };
-    root.querySelector("[data-reset]").addEventListener("click", () => rotate(-0.25, 0.38));
+    root.querySelector("[data-reset]").addEventListener("click", () => rotate(home.az, home.elv));
   }
   function renderPath() {
     frame = 0;
@@ -276,10 +289,11 @@ function attachPathViewer(root, readResult) {
       el,
       forward(q),
       {
-        az: marks?.camera ? cameraView.az : marks?.plane ? -0.34 : -0.82,
-        elv: marks?.camera ? cameraView.elv : marks?.conveyor ? 0.55 : marks?.plane ? 0.49 : 0.38,
+        az: orbit ? cameraView.az : marks?.plane ? -0.34 : -0.82,
+        elv: orbit ? cameraView.elv : marks?.conveyor ? 0.55 : marks?.plane ? 0.49 : 0.38,
         zoom: 1,
-        frames: "none",
+        focusTool: enabled(closeUp),
+        frames: enabled(axes) ? "all" : "none",
         selected: 8,
       },
       marks ?? { path: trace, chord: [trace[0], trace.at(-1)] },

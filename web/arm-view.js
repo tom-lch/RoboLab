@@ -3,7 +3,7 @@
 function createArmView() {
   const colors = ["#df433d", "#06946a", "#236ed7"];
   const geometry = [...parts];
-  function box(cx, cy, cz, w, d, h, white = false) {
+  function box(cx, cy, cz, w, d, h, white = false, link = 7) {
     const p = [],
       n = [],
       f = [];
@@ -25,13 +25,14 @@ function createArmView() {
         }
         f.push(i, i + 1, i + 2, i, i + 2, i + 3);
       }
-    geometry.push([7, white, new Float32Array(p), new Float32Array(n), new Uint16Array(f)]);
+    geometry.push([link, white, new Float32Array(p), new Float32Array(n), new Uint16Array(f)]);
   }
   box(0, 0, 67, 68, 60, 26, true);
   box(0, 0, 92, 96, 55, 30);
   for (const s of [-1, 1]) {
-    box(s * 37, 0, 126, 13, 23, 40);
-    box(s * 31, 0, 152, 25, 23, 16);
+    const finger = s < 0 ? 8 : 9;
+    box(s * 37, 0, 126, 13, 23, 40, false, finger);
+    box(s * 31, 0, 152, 25, 23, 16, false, finger);
   }
   // Each viewer reuses its GPU context across route changes.
   const surface = document.createElement("canvas");
@@ -206,7 +207,7 @@ function createArmView() {
     c.fill();
     c.restore();
   }
-  function draw(el, info, { az, elv, zoom, frames, selected }, marks, request) {
+  function draw(el, info, { az, elv, zoom, frames, selected, focusTool }, marks, request) {
     repaint = request;
     if (gpu === undefined) {
       try {
@@ -226,13 +227,15 @@ function createArmView() {
     const unit = project(az, elv, 0, 0, 1);
     const pts = origins.map((o) => unit.pt(o.p));
     if (marks?.camera) pts.push(unit.pt(marks.camera), ...marks.board.map(unit.pt));
+    if (marks?.direction) pts.push(...marks.conveyor.map(unit.pt));
     if (marks?.point) pts.push(unit.pt(marks.point));
     if (marks?.path) pts.push(...marks.path.map(unit.pt));
     const bounds = (i) => [Math.min(...pts.map((p) => p[i])), Math.max(...pts.map((p) => p[i]))];
     const [l, r] = bounds(0),
       [t, b] = bounds(1);
-    const k = zoom * Math.min((w - 78) / (r - l + 135), (h - 72) / (b - t + 142), 0.68);
-    const pr = project(az, elv, (w - k * (r + l)) / 2, (h - k * (b + t)) / 2, k);
+    const k = focusTool ? Math.min(w,h) / 320 : zoom * Math.min((w - 78) / (r - l + 135), (h - 72) / (b - t + 142), 0.68);
+    const [cx, cy] = focusTool ? unit.pt(info.tcp) : [(r + l) / 2, (b + t) / 2];
+    const pr = project(az, elv, w / 2 - k * cx, h / 2 - k * cy, k);
     const floor = layer(el.firstElementChild, w, h, dpr);
     grid(floor, pr);
     function polygon(points, fill, stroke) {
@@ -252,14 +255,32 @@ function createArmView() {
     if (marks?.conveyor) {
       polygon(marks.conveyor, "#d6e1eb", "#819bb1");
       for (const [a, b] of marks.slats) line(floor, pr.pt(a), pr.pt(b), "#9cb2c1", 1);
+      if (marks.bottom) {
+        arrow(floor, pr.pt(marks.direction[0]), pr.pt(marks.direction[1]), "#146497", 2.5);
+        circle(floor, pr.pt(marks.shadow), 5, "#00755e", "#fff", 1);
+        const corners = marks.tray.map(pr.pt);
+        const depth = (i) => corners[i][2] + corners[(i + 1) % 4][2];
+        for (const i of [0, 1, 2, 3].sort((a, b) => depth(b) - depth(a))) {
+          const j = (i + 1) % 4;
+          polygon([marks.bottom[i], marks.bottom[j], marks.tray[j], marks.tray[i]], "#238c81", "#176f63");
+        }
+      }
       polygon(marks.tray, "#63c5b5", "#176f63");
     }
-    if (gpu) gpu(info, pr, w, h, dpr);
-    else rasterMesh(info, pr, Math.min(dpr, 1.4), geometry, soft, w, h);
+    // Only the render mesh gets two extra frames. FK and the teaching TCP stay on link 7.
+    const wrist = info.links[7];
+    const fingers = [-1, 1].map((sign) => ({
+      R: wrist.R,
+      p: add(wrist.p, dot3(wrist.R, [sign * ((marks?.jawGap ?? 37) - 37) / 2, 0, 0])),
+    }));
+    const meshPose = { links: [...info.links, ...fingers] };
+    if (gpu) gpu(meshPose, pr, w, h, dpr);
+    else rasterMesh(meshPose, pr, Math.min(dpr, 1.4), geometry, soft, w, h);
     const c = layer(el.lastElementChild, w, h, dpr);
     const screen = origins.map((o) => pr.pt(o.p));
     if (marks) {
       const { point, radius, path, chord } = marks;
+      if (marks.aim) circle(c, pr.pt(marks.aim), 12, "transparent", "#7942aa", 2);
       if (marks.camera) {
         const optical = pr.pt(marks.camera);
         line(c, screen[7], optical, "#3f5b71", 3);
@@ -294,6 +315,7 @@ function createArmView() {
       const o = origins[i],
         p = screen[i],
         focus = i === selected;
+      if (focusTool && (p[0] < 0 || p[0] > w || p[1] < 0 || p[1] > h)) continue;
       if (frames !== "none") {
         const len = (focus ? 44 : i === 8 ? 32 : 22) * (w < 400 ? 0.8 : 1);
         for (let j = 0; j < 3; j++) {
@@ -316,6 +338,7 @@ function createArmView() {
       const [x, y] = screen[i],
         focus = i === selected,
         word = i === 0 ? "基座" : i === 8 ? "TCP" : "J" + i;
+      if (focusTool && (x < 0 || x > w || y < 0 || y > h)) continue;
       const dx = i === 0 || i === 8 ? 20 : 14;
       const available = (u, v) =>
         u >= dx + 2 &&

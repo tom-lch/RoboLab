@@ -212,6 +212,12 @@ function skillGate(json, scene) {
 
 const deepLabs = {
   ...lineLabs,
+  pick: {
+    title: "Rizon 4 · 随带抓取实验",
+    hint: "从头播放，观察机械臂追赶、同速下降和带件抬升。试试下方的「偏转 2°」，找出工具明明跟上了却抓空的原因。所有数据均为离线仿真。",
+    fields: beltPick.fields,
+    panel: beltPick.panel,
+  },
   ibvs: {
     title: "Rizon 4 · 四角对准实验",
     hint: "从同一姿态播放两种控制。切换角点可查看相应的雅可比。深度倍率只作用于 IBVS，手眼偏差同时作用于两种控制。回放每 40 ms 更新一拍。",
@@ -346,7 +352,8 @@ function deepArticle(t) {
     if (s === "@")
       return `<section id="deepLab" data-lab="${t.id}">
       <div class="deep-head"><strong>${icon("activity")}${lab.title}</strong><button type="button" data-reset>重置</button></div>
-      <p>${lab.hint}</p>${t.id === "ibvs" ? cameraLab.panel(fields) : lineLabs[t.id] ? linePanel(fields) : t.id === "interaction" ? interactionPanel(fields) : `<div class="deep-fields">${fields.join("")}</div>`}
+      <p>${lab.hint}</p>
+      ${t.id === "belt" ? '<a class="try-control" href="#deep-pick-lab">切换到三维动态抓取实验 →</a>' : ""}${lab.panel ? lab.panel(fields) : t.id === "ibvs" ? cameraLab.panel(fields) : lineLabs[t.id] ? linePanel(fields) : t.id === "interaction" ? interactionPanel(fields) : `<div class="deep-fields">${fields.join("")}</div>`}
       ${t.id === "llm" ? '<div class="skill-scores"></div><button data-predict class="action">将预测写入请求</button><label>待校验的模型请求<textarea aria-label="模拟模型输出" spellcheck="false">{"skill":"align","object_id":"cup_blue","scene":17}</textarea></label>' : ""}
       ${t.id === "moves" ? '<div class="path-view" role="img" aria-label="Rizon 4 三维姿态，紫色为 TCP 路径，蓝色虚线为起终点弦段"><canvas></canvas><canvas></canvas><canvas></canvas></div><div class="path-key">紫色实线 · TCP 路径　 蓝色虚线 · 起终点连线　 橙点 · 当前 TCP</div>' : ""}
       <div class="deep-result"></div>
@@ -357,6 +364,8 @@ function deepArticle(t) {
   return `<article id="deep">
     <div class="research-caption">控制与具身智能　/　${t.name}　·　离线实验</div>
     ${deepIndex(t)}<h2>${t.title}</h2>${blocks.shift()}
+    ${t.id === "belt" ? '<a class="try-control" href="#deep-pick">进阶 · 从移动皮带上抓起工件 →</a>' : ""}
+    ${t.id === "pick" ? '<a class="try-control" href="#deep-belt">回顾 · 把物料放进移动格口 →</a>' : ""}
     ${t.id === "vision" ? '<a class="try-control" href="#deep-ibvs">先学 IBVS、PBVS 与手眼标定 →</a>' : ""}
     ${t.id === "ibvs" ? '<a class="try-control" href="#deep-vision">应用到移动餐盒与遮挡续跟 →</a>' : ""}
     ${guideSlot("deep-" + t.id)}
@@ -391,6 +400,7 @@ function deepResult(id, args, rows, json) {
   const formula = (s) => equation("$$" + s + "$$");
   const xyz = (p) => p.map((v) => fmt(v, 2)).join(", ");
   const preview = '<button class="action" data-preview>在页首三维模型查看此姿态 ↑</button>';
+  if (id === "pick") return beltPick.result(args, metrics, formula, preview);
   if (id === "ibvs") return cameraLab.result(args, metrics, formula, preview);
   if (lineLabs[id]) return lineResult(id, args, metrics, formula, preview);
   if (id === "interaction") return interactionResult(args, metrics, formula, preview);
@@ -579,12 +589,13 @@ function mountDeepLab(previewPose) {
       if (scenario === 2) fields[12].value = "55";
       update();
     }
-    if (b.hasAttribute("data-reset")) {
-      pause();
+    if (b.hasAttribute("data-reset") || b.hasAttribute("data-pick-case")) {
+      const preset = b.hasAttribute("data-pick-case") ? beltPick.examples[Number(b.dataset.pickCase)][1] : {};
       fields.forEach((el, i) => {
         const f = deepLabs[id].fields[i];
-        el.value = Array.isArray(f[1]) ? f[2] : f[3];
+        el.value = preset[i] ?? (Array.isArray(f[1]) ? f[2] : f[3]);
       });
+      pause();
       if (text) text.value = text.defaultValue;
       update();
     }

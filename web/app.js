@@ -162,6 +162,7 @@ function render() {
   const chapterHash = guide ? "#" + guide.id : location.hash;
   const reading = researchTopics.find((t) => chapterHash === "#research-" + t.id);
   const labRoutes = {
+    "#deep-pick-lab": "#deep-pick",
     "#deep-belt-lab": "#deep-belt",
     "#deep-ibvs-lab": "#deep-ibvs",
     "#deep-vision-lab": "#deep-vision",
@@ -191,7 +192,7 @@ function render() {
   const controlLinks = {
     day2: ["moves"], day4: ["moves", "interaction", "timing"], day5: ["timing"],
     week7: ["interaction", "timing"], week8: ["motion", "timing", "belt"], week9: ["motion", "belt", "vision"],
-    week10: ["vision", "ibvs"], week11: ["moves", "belt", "ibvs"], day1: ["ibvs"], week5: ["ibvs"],
+    week10: ["vision", "ibvs", "pick"], week11: ["moves", "belt", "ibvs", "pick"], week12: ["belt", "motion"], day1: ["ibvs"], week5: ["ibvs"],
     week14: ["moves", "interaction", "timing", "belt", "vision"], week15: ["interaction"], week16: ["contact", "timing", "vision"],
     week17: ["timing", "belt"], week18: ["moves", "interaction", "llm", "vision", "belt"],
     week22: ["timing"],

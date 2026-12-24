@@ -224,23 +224,38 @@ function lineReplay(id, [scenario, , speed, delay, setting, limit]) {
   return samples;
 }
 
-function linePose(f, angle) {
+function lineFrame(angle) {
   const s = Math.sin(angle * deg),
     c = Math.cos(angle * deg);
-  const point = (d, lateral = 0, z = 45) => [395 + s * d + c * lateral, 90 - c * d + s * lateral, z];
+  return (d, lateral = 0, z = 45) => [395 + s * d + c * lateral, 90 - c * d + s * lateral, z];
+}
+
+function beltSurface(point, distance) {
   const rectangle = (a, b, w, z) => [point(a, -w, z), point(b, -w, z), point(b, w, z), point(a, w, z)];
+  return {
+    conveyor: rectangle(-75, 285, 74, 20),
+    slats: Array.from({ length: 12 }, (_, i) => -75 + (distance % 30) + 30 * i).map((d) => [
+      point(d, -74, 20),
+      point(d, 74, 20),
+    ]),
+  };
+}
+
+function linePose(f, angle) {
+  const point = lineFrame(angle);
   const tcp = point(f.tcp, 0, 45 + f.height);
   const seed = mix(poses.above, poses.end, Math.min(1, Math.max(0, (f.tcp + 30) / 240)));
   return {
     q: solveDownward(seed, tcp),
     tcp,
     marks: {
-      conveyor: rectangle(-75, 285, 74, 20),
-      slats: Array.from({ length: 12 }, (_, i) => -75 + (f.beltPosition % 30) + 30 * i).map((d) => [
-        point(d, -74, 20),
-        point(d, 74, 20),
-      ]),
-      tray: rectangle(f.truth - 32, f.truth + 32, 43, 45),
+      ...beltSurface(point, f.beltPosition),
+      tray: [
+        point(f.truth - 32, -43),
+        point(f.truth + 32, -43),
+        point(f.truth + 32, 43),
+        point(f.truth - 32, 43),
+      ],
       point: point(f.truth),
     },
   };

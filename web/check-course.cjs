@@ -22,6 +22,7 @@ const scripts = [
   "motion-control",
   "interaction-control",
   "line-servo",
+  "belt-pick",
   "visual-servo",
   "deep-labs",
   "mastery",
@@ -36,6 +37,7 @@ const {
   chapterPicker,
   guideRoute,
   masteryExport,
+  beltPick,
   cameraLab,
   lineLabs,
   lineReplay,
@@ -86,7 +88,7 @@ const {
   evaluate,
 } = vm.runInNewContext(
   code +
-    "\nlet day=0; ({cameraLab,lineLabs,lineReplay,linePose,countDelta,contactRun,contactPose,interactionFields,pathSeries,timingTrace,knowledge, masteryBranches, knowledgeInputs, mindTree, conceptGraph, chapterPicker, guideRoute, masteryExport,deepTopics, deepLabs, deepArticle, deepResult, sweepRows, trainSweep, planSweep, skillGate, skillDataset, trainSkills, servoTrace, motionStep, contactTrace,researchTopics,researchPose,researchDemo,researchArticle,chain,poses,armState,armQuaternion,armLesson,forward,lessons,units,quizzes,tasks,inlineMath,chapters,casesByWeek,coursePath,render(i){day=i;units[i].forEach(readUnit)},solveProbe,observations,trial,add,mean,evaluate})",
+    "\nlet day=0; ({beltPick,cameraLab,lineLabs,lineReplay,linePose,countDelta,contactRun,contactPose,interactionFields,pathSeries,timingTrace,knowledge, masteryBranches, knowledgeInputs, mindTree, conceptGraph, chapterPicker, guideRoute, masteryExport,deepTopics, deepLabs, deepArticle, deepResult, sweepRows, trainSweep, planSweep, skillGate, skillDataset, trainSkills, servoTrace, motionStep, contactTrace,researchTopics,researchPose,researchDemo,researchArticle,chain,poses,armState,armQuaternion,armLesson,forward,lessons,units,quizzes,tasks,inlineMath,chapters,casesByWeek,coursePath,render(i){day=i;units[i].forEach(readUnit)},solveProbe,observations,trial,add,mean,evaluate})",
   { katex, link: String, esc: String, icon: () => "", num: String },
 );
 for (const track of ["arm", "nav"]) {
@@ -538,6 +540,64 @@ for (const angle of [-15, 0, 15]) {
   }
 }
 console.log("Verified 12 servo scenarios, counter wrap, occlusion, reacquisition, release and abort logic.");
+
+// Encoder-only tracking and independent capture judgement must not share the hidden part position.
+const pickArgs = beltPick.fields.map((f) => (Array.isArray(f[1]) ? f[2] : f[3]));
+const pickRun = (options) => beltPick.simulate(Object.assign([...pickArgs], options));
+const nominal = pickRun({});
+assert.equal(nominal.length, 201);
+assert.equal(nominal[13].prev, 4088);
+assert.equal(nominal[13].raw, 8);
+assert.equal(nominal[13].count, 144);
+nearLine(nominal[13].ref, 10.4);
+nearLine(nominal[75].s, 60);
+nearLine(nominal[75].dv, 0);
+assert.equal(nominal[85].stable, 11);
+nearLine(nominal[140].s, 112);
+assert.ok(nominal[140].issued && !nominal[149].held && nominal[150].held);
+for (const [i, gap] of [[140, 56], [145, 50], [150, 44]]) {
+  nearLine(beltPick.pose(nominal[i], 0, 0).marks.jawGap, gap);
+}
+nearLine(nominal[170].object[2], 42.5);
+nearLine(nominal[190].object[2], 85);
+for (const m of [0, 2]) {
+  const miss = pickRun({ 2: m })[150];
+  nearLine(miss.along, (m-1)*3.2);
+  assert.ok(miss.issued && !miss.held && miss.stop);
+}
+const skew = pickRun({ 7: 2 })[150];
+nearLine(skew.across, 120 * Math.sin(Math.PI / 90));
+nearLine(skew.e, 0);
+assert.ok(!skew.held && skew.stop);
+const slow = pickRun({ 8: 0 })[85];
+assert.ok(slow.stop && !slow.issued && Math.abs(slow.e + 80/12) < 0.001);
+nearLine(pickRun({ 9: 200, 10: 230 })[85].margin, -9);
+assert.ok(!pickRun({ 9: 200, 10: 230 }).at(-1).issued);
+assert.ok(pickRun({ 9: 100, 10: 230 }).at(-1).held);
+const accel = pickRun({ 0: 1, 4: 120, 5: 160 });
+nearLine(accel[150].truth - accel[150].ref, 0.3375);
+assert.ok(accel[150].held);
+for (const p of accel.slice(150)) nearLine(p.s - p.object[0], accel[150].along);
+const slipped = pickRun({ 0: 2 });
+for (let i = 0; i <= 150; i++) nearLine(slipped[i].s, nominal[i].s);
+nearLine(slipped[150].worst, 8);
+assert.ok(slipped[150].stop && !slipped[150].held);
+const lost = pickRun({ 0: 3 });
+assert.ok(lost[103].stop && !lost.at(-1).issued);
+assert.ok(pickRun({ 0: 4 })[150].stop.includes("未知"));
+for (const [, preset] of beltPick.examples) {
+  const view = deepResult("pick", Object.assign([...pickArgs], preset));
+  assert.doesNotMatch(view.status + view.plots + view.html, /NaN|undefined|Infinity|katex-error/);
+}
+for (const angle of [-12, 0, 12]) {
+  for (const f of angle ? accel : nominal) {
+    const { q, tcp } = beltPick.pose(f, angle, 0);
+    assert.ok(Math.hypot(...forward(q).tcp.map((x, j) => x - tcp[j])) < 1e-4);
+    assert.ok(q.every((v, j) => v >= chain[j][3][0] && v <= chain[j][3][1]));
+  }
+}
+console.log("Verified dynamic pick, encoder delay, speed sync, slip, capture and 603 seven-axis poses.");
+
 
 // Differentiate a fixed 3D point with respect to camera motion, then compare
 // all seven projected joint columns with a full FK + reprojection perturbation.
