@@ -43,24 +43,26 @@ const link = ([text, path]) =>
   `<a href="${encodeURI(path)}" target="_blank" rel="noopener">${icon("book-open", 16)}${text}${icon("arrow-up-right", 15)}</a>`;
 
 const githubRepo = "tom-lch/RoboLab";
-let starCount = null;
-let starsStale = false;
-let starRefreshPending = false;
+let repoStats = null;
+let statsStale = false;
+let statsRefreshPending = false;
 
-function showGitHubStars() {
+function showGitHubStats() {
   const link = $("#bar .github-link");
-  const count = starCount?.toLocaleString("zh-CN");
-  const status = count == null
-    ? (starsStale ? "暂时无法获取 Star 数" : "正在获取 Star 数")
-    : `${starsStale ? "上次获取 " : ""}${count} Star`;
-  link.querySelector(".star-count").textContent = count ?? "–";
+  const stars = repoStats?.stars.toLocaleString("zh-CN");
+  const forks = repoStats?.forks.toLocaleString("zh-CN");
+  const status = repoStats
+    ? `${statsStale ? "上次获取 " : ""}${stars} Star · ${forks} Fork`
+    : (statsStale ? "暂时无法获取 Star 和 Fork 数" : "正在获取 Star 和 Fork 数");
+  link.querySelector(".star-count").textContent = stars ?? "–";
+  link.querySelector(".fork-count").textContent = forks ?? "–";
   link.title = `RoboLab · GitHub 仓库 · ${status}`;
   link.setAttribute("aria-label", `在新标签页打开 RoboLab 的 GitHub 仓库，${status}`);
 }
 
-async function refreshGitHubStars() {
-  if (document.hidden || starRefreshPending) return;
-  starRefreshPending = true;
+async function refreshGitHubStats() {
+  if (document.hidden || statsRefreshPending) return;
+  statsRefreshPending = true;
   let delay = 120_000;
   try {
     const response = await fetch(`https://api.github.com/repos/${githubRepo}`, {
@@ -72,17 +74,19 @@ async function refreshGitHubStars() {
       if (reset > Date.now()) delay = Math.max(delay, reset - Date.now());
     }
     if (!response.ok) throw new Error("GitHub API " + response.status);
-    const { stargazers_count: count } = await response.json();
-    if (!Number.isSafeInteger(count) || count < 0) throw new Error("Invalid Star count");
-    starCount = count;
-    starsStale = false;
+    const { stargazers_count: stars, forks_count: forks } = await response.json();
+    if (![stars, forks].every((n) => Number.isSafeInteger(n) && n >= 0)) {
+      throw new Error("Invalid GitHub repository counts");
+    }
+    repoStats = { stars, forks };
+    statsStale = false;
   } catch {
-    starsStale = true;
+    statsStale = true;
   }
-  showGitHubStars();
+  showGitHubStats();
   setTimeout(() => {
-    starRefreshPending = false;
-    refreshGitHubStars();
+    statsRefreshPending = false;
+    refreshGitHubStats();
   }, delay);
 }
 
@@ -177,12 +181,23 @@ function render() {
     <button data-act="note" aria-label="学习笔记">${icon("notebook-pen")}<span>学习笔记</span></button>
     <a class="github-link" href="https://github.com/${githubRepo}" target="_blank" rel="noopener noreferrer">
       <img src="web/github.svg" width="22" height="22" alt="">
-      <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="#ffbd46" stroke="#c47b08" stroke-width="1.5" stroke-linejoin="round">
-        <path d="M12 2 15 8.6 22 9.4 16.8 14.4 18.2 21.5 12 18 5.8 21.5 7.2 14.4 2 9.4 9 8.6Z"/>
-      </svg>
-      <span class="star-count"></span>
+      <span class="github-stats">
+        <span class="github-stat">
+          <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="#ffbd46" stroke="#c47b08" stroke-width="1.5" stroke-linejoin="round">
+            <path d="M12 2 15 8.6 22 9.4 16.8 14.4 18.2 21.5 12 18 5.8 21.5 7.2 14.4 2 9.4 9 8.6Z"/>
+          </svg>
+          <span class="star-count"></span>
+        </span>
+        <span class="github-stat">
+          <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="5" cy="5" r="3"/><circle cx="19" cy="5" r="3"/><circle cx="12" cy="19" r="3"/>
+            <path d="M5 8v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8M12 12v4"/>
+          </svg>
+          <span class="fork-count"></span>
+        </span>
+      </span>
     </a>`;
-  showGitHubStars();
+  showGitHubStats();
   const [topic, title, desc] = days[day];
   const direction = { arm: "机械臂抓取", nav: "移动导航" }[lesson.track] || lesson.stage;
   const badge = advanced ? `${direction} · ${topic}` : lessonName(day);
@@ -437,5 +452,5 @@ actions.expand = (b) => {
   b.innerHTML = icon(full ? "minimize-2" : "maximize-2");
 };
 render();
-refreshGitHubStars();
-document.addEventListener("visibilitychange", refreshGitHubStars);
+refreshGitHubStats();
+document.addEventListener("visibilitychange", refreshGitHubStats);
