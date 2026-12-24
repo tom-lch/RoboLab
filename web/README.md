@@ -18,6 +18,8 @@
 3. 在[第 3 周](../index.html#week3)选「抓取 A」，点选 J7，再按「+10°」。切换第二个知识点，可对比轴上 TCP 和离轴 40 mm 的示例指尖。到[第 5 周](../index.html#week5)展开矩阵，观察 J7 列的前三项与后三项。
 4. 页首公式使用当前关节状态和标明的教学假设。「专题实验」与精讲中的曲线可单独调参，便于复现固定算例。移动导航分支只假设机械臂搭载在移动平台上。力、速度、感知误差、策略和评分均为示例推算，不代表现场测量。
 
+课程检查还会验证研究专题引用的本地文档。首次克隆后，若尚未下载参考资料，请在项目根目录执行 `git submodule update --init --depth 1 books/embodied-intelligence`，只需这一个子模块即可运行检查。
+
 在项目根目录运行 `node web/check-course.cjs` 可检查分课公式、四元数和雅可比的有限差分结果。安装了 Node.js、Python、MuJoCo 和 NumPy 时，可运行 `python web/check-arm.py`，或使用 `uv run --no-project --with mujoco python web/check-arm.py`。该脚本校验原始 XML 与 OBJ 的摘要及关节限位，在 107 组姿态上对比浏览器和 MuJoCo 的各连杆坐标系、TCP、四元数对应的旋转矩阵和几何雅可比。
 
 ## 具身智能研究专题
