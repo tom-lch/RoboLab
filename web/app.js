@@ -161,7 +161,8 @@ function render() {
   const guide = guideRoute(location.hash);
   const chapterHash = guide ? "#" + guide.id : location.hash;
   const reading = researchTopics.find((t) => chapterHash === "#research-" + t.id);
-  const topicHash = chapterHash === "#deep-jepa-plan" ? "#deep-jepa" : chapterHash;
+  const labRoutes = { "#deep-jepa-plan": "#deep-jepa", "#deep-interaction-lab": "#deep-interaction" };
+  const topicHash = labRoutes[chapterHash] || chapterHash;
   const workshop = deepTopics.find((t) => topicHash === "#deep-" + t.id);
   const host = workshop || reading;
   day = lessons.findIndex((l) => l.hash === (host ? "week" + host.week : chapterHash.slice(1)));
@@ -182,9 +183,10 @@ function render() {
   }[lesson.hash];
   const related = deep || deepTopics.find((t) => t.id === relatedId);
   const controlLinks = {
-    day2: ["moves"], day4: ["moves", "timing"], day5: ["timing"],
-    week7: ["timing"], week8: ["motion", "timing"], week11: ["moves"],
-    week14: ["moves", "timing"], week17: ["timing"], week18: ["moves", "llm"],
+    day2: ["moves"], day4: ["moves", "interaction", "timing"], day5: ["timing"],
+    week7: ["interaction", "timing"], week8: ["motion", "timing"], week11: ["moves"],
+    week14: ["moves", "interaction", "timing"], week15: ["interaction"], week16: ["contact", "timing"],
+    week17: ["timing"], week18: ["moves", "interaction", "llm"],
     week22: ["timing"],
   }[lesson.hash] || [];
   const shortcuts = deepTopics.filter((t) => lesson.hash === "week1" || t === related || controlLinks.includes(t.id));
@@ -269,7 +271,7 @@ function render() {
   mountProbes();
   questions();
   if (guide) $("#guide-" + guide.id).scrollIntoView({ behavior: "instant" });
-  else if (location.hash === "#deep-jepa-plan") $("#deepLab").scrollIntoView({ behavior: "instant" });
+  else if (labRoutes[location.hash]) $("#deepLab").scrollIntoView({ behavior: "instant" });
   else if (workshop) $("#deep").scrollIntoView({ behavior: "instant" });
   else if (reading) $("#research").scrollIntoView({ behavior: "instant" });
   else window.scrollTo(0, 0);

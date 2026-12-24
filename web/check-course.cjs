@@ -20,6 +20,7 @@ const scripts = [
   "research",
   "deep-lessons",
   "motion-control",
+  "interaction-control",
   "deep-labs",
   "mastery",
 ];
@@ -33,6 +34,9 @@ const {
   chapterPicker,
   guideRoute,
   masteryExport,
+  contactRun,
+  contactPose,
+  interactionFields,
   pathSeries,
   timingTrace,
   deepTopics,
@@ -75,7 +79,7 @@ const {
   evaluate,
 } = vm.runInNewContext(
   code +
-    "\nlet day=0; ({pathSeries,timingTrace,knowledge, masteryBranches, knowledgeInputs, mindTree, conceptGraph, chapterPicker, guideRoute, masteryExport,deepTopics, deepLabs, deepArticle, deepResult, sweepRows, trainSweep, planSweep, skillGate, skillDataset, trainSkills, servoTrace, motionStep, contactTrace,researchTopics,researchPose,researchDemo,researchArticle,chain,poses,armState,armQuaternion,armLesson,forward,lessons,units,quizzes,tasks,inlineMath,chapters,casesByWeek,coursePath,render(i){day=i;units[i].forEach(readUnit)},solveProbe,observations,trial,add,mean,evaluate})",
+    "\nlet day=0; ({contactRun,contactPose,interactionFields,pathSeries,timingTrace,knowledge, masteryBranches, knowledgeInputs, mindTree, conceptGraph, chapterPicker, guideRoute, masteryExport,deepTopics, deepLabs, deepArticle, deepResult, sweepRows, trainSweep, planSweep, skillGate, skillDataset, trainSkills, servoTrace, motionStep, contactTrace,researchTopics,researchPose,researchDemo,researchArticle,chain,poses,armState,armQuaternion,armLesson,forward,lessons,units,quizzes,tasks,inlineMath,chapters,casesByWeek,coursePath,render(i){day=i;units[i].forEach(readUnit)},solveProbe,observations,trial,add,mean,evaluate})",
   { katex, link: String, esc: String, icon: () => "", num: String },
 );
 for (const track of ["arm", "nav"]) {
@@ -404,3 +408,56 @@ assert.ok(Math.abs(delayed.drift - delayed.worst * 0.1) < 1e-10);
 assert.equal(clockExample(1, 2).late, 0);
 assert.equal(timingTrace([0, 20, 0.85, 0.15, 0, 0, 100]).late, 0);
 console.log("Verified 808 movement samples, circular and linear constraints, RT backlog and NRT timing.");
+
+// Contact model: compare the dynamical response to static balance before and during a surface lift.
+const normalParams = interactionFields.slice(2, 9).map((field) => field[3]);
+const closeContact = (a, b, eps = 1e-4) => assert.ok(Math.abs(a - b) < eps, `${a} vs ${b}`);
+const trials = Array.from({ length: 5 }, (_, mode) => contactRun(mode, normalParams));
+for (const [mode, run] of trials.entries()) {
+  const expected = [8, 5, 20 / 7, 20 / 7, 5][mode];
+  const lifted = [10, 5, 25 / 7, 25 / 7, 5][mode];
+  closeContact(run.frames[75].F, expected, 0.001);
+  closeContact(run.frames[120].F, lifted, 0.001);
+  closeContact(run.final.F, expected);
+  assert.ok(run.peak >= lifted);
+  assert.equal(run.final.travel, mode === 4 ? 60 : 0);
+  for (const f of run.frames) {
+    assert.equal(f.F, 5 * Math.max(0, f.x + f.h));
+    if (mode === 4) assert.equal(f.F, trials[1].frames[Math.round(f.time * 100)].F);
+  }
+  for (const angle of [-25, 0, 15, 25]) {
+    const f = run.frames[120];
+    const { q, tcp, marks, torques, wrench } = contactPose(f, angle);
+    const actual = forward(q).tcp;
+    closeContact(Math.hypot(...actual.map((v, i) => v - tcp[i])), 0);
+    closeContact(
+      marks.tangent.reduce((s, v, i) => s + v * wrench[i], 0),
+      0,
+    );
+    closeContact(Math.hypot(...wrench), f.F);
+    // Independently approximate generalized force by finite differences of virtual work.
+    for (let j = 0; j < 7; j++) {
+      const p = (d) => forward(q.map((v, k) => v + (j === k ? d : 0))).tcp;
+      const a = p(1e-6),
+        b = p(-1e-6);
+      closeContact(
+        torques[j],
+        wrench.reduce((s, v, i) => s + (v * (a[i] - b[i])) / 0.002, 0),
+        1e-6,
+      );
+    }
+    const result = deepResult("interaction", [mode, 1.2, ...normalParams, angle]);
+    assert.doesNotMatch(result.plots + result.html, /NaN|undefined|Infinity|katex-error/);
+    assert.equal(result.plots.match(/<svg/g).length, 2);
+  }
+}
+assert.ok(Math.abs(trials[2].peak - trials[3].peak) > 0.01);
+for (const stiffness of [1, 6])
+  for (const surface of [2, 12])
+    for (const damping of [0.6, 1.6]) {
+      const test = contactRun(3, [surface, 1, 3, 10, stiffness, damping, 3]);
+      closeContact(test.final.F, (3 * surface * stiffness) / (surface + stiffness), 0.01);
+    }
+console.log(
+  "Verified five control laws, normal force balance, force projections and seven-axis virtual work.",
+);

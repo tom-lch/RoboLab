@@ -232,13 +232,32 @@ function createArmView() {
       [t, b] = bounds(1);
     const k = zoom * Math.min((w - 78) / (r - l + 135), (h - 72) / (b - t + 142), 0.68);
     const pr = project(az, elv, (w - k * (r + l)) / 2, (h - k * (b + t)) / 2, k);
-    grid(layer(el.firstElementChild, w, h, dpr), pr);
+    const floor = layer(el.firstElementChild, w, h, dpr);
+    grid(floor, pr);
+    if (marks?.plane) {
+      floor.beginPath();
+      for (const p of marks.plane) {
+        const [x, y] = pr.pt(p);
+        floor.lineTo(x, y);
+      }
+      floor.closePath();
+      floor.fillStyle = "#b4d7ddab";
+      floor.strokeStyle = "#538597";
+      floor.fill();
+      floor.stroke();
+    }
     if (gpu) gpu(info, pr, w, h, dpr);
     else rasterMesh(info, pr, Math.min(dpr, 1.4), geometry, soft, w, h);
     const c = layer(el.lastElementChild, w, h, dpr);
     const screen = origins.map((o) => pr.pt(o.p));
     if (marks) {
       const { point, radius, path, chord } = marks;
+      if (marks.plane) {
+        const vector = (direction, length, color) =>
+          arrow(c, screen[8], pr.pt(add(info.tcp, direction.map((d) => (d * length) / k))), color, 3);
+        vector(marks.tangent, 58, "#12689b");
+        if (marks.force > 0) vector(marks.reaction, 55, "#d55018");
+      }
       if (chord) line(c, pr.pt(chord[0]), pr.pt(chord[1]), "#176b9e", 2, [5, 4]);
       if (path)
         for (let j = 1; j < path.length; j++) line(c, pr.pt(path[j - 1]), pr.pt(path[j]), "#a14fc3", 2);

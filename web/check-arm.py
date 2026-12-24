@@ -22,15 +22,19 @@ cases.append([0] * 7)
 cases.extend(np.random.default_rng(1134).uniform(*model.jnt_range.T, (100, 7)).tolist())
 script = r"""
 const fs = require("node:fs"), vm = require("node:vm");
-const code = ["model","arm-data","kinematics","arm-lessons","arm-lab","motion-control"]
+const code = ["model","arm-data","kinematics","arm-lessons","arm-lab","motion-control","interaction-control"]
   .map(file => fs.readFileSync(file+".js","utf8")).join("\n");
-const {chain,armState,armQuaternion,pathSeries}=vm.runInNewContext(code+"\n({chain,armState,armQuaternion,pathSeries})");
+const {chain,armState,armQuaternion,pathSeries,contactRun,contactPose,interactionFields}=vm.runInNewContext(code+"\n({chain,armState,armQuaternion,pathSeries,contactRun,contactPose,interactionFields})");
 const cases=JSON.parse(fs.readFileSync(0,"utf8"));
 const extra=[];
 for (let scene=0; scene<2; scene++) {
   for (let mode=0; mode<4; mode++) {
     for (const {q} of pathSeries(scene,mode).samples) extra.push(q);
   }
+}
+const settings=interactionFields.slice(2).map(field=>field[3]);
+for(let mode=0;mode<5;mode++) {
+  for (const f of contactRun(mode,settings).frames) extra.push(contactPose(f,settings.at(-1)).q);
 }
 console.log(JSON.stringify([chain.map(c=>c[3]),extra,cases.concat(extra).map(q=>{
   const s=armState(q,0);
@@ -42,7 +46,7 @@ result = subprocess.run(
     stdout=subprocess.PIPE, text=True, check=True,
 )
 limits, extra, outputs = json.loads(result.stdout)
-assert len(extra) == 808
+assert len(extra) == 808 + 5 * 241
 cases.extend(extra)
 np.testing.assert_allclose(limits, model.jnt_range, rtol=0, atol=1e-12)
 assert len(outputs) == len(cases)

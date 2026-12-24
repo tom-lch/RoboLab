@@ -211,6 +211,11 @@ function skillGate(json, scene) {
 }
 
 const deepLabs = {
+  interaction: {
+    title: "Rizon 4 · 让工具沿台面滑动",
+    hint: "先播放力位混合控制，在 1.2 s 暂停。切换控制方式，比较台面抬高后的力和位移。灰色参数只影响表中其他方式。模型从刚好接触开始，不向真机发送指令。",
+    fields: interactionFields,
+  },
   moves: {
     title: "Rizon 4 · 同一个终点，四种走法",
     hint: "先把时间停在 50%，来回切换 MoveJ 和 MoveL。再改成竖直下降，比较 MovePTP 的另一组逆解。拖动进度看紫色路径上的 TCP，对照下方曲线上的圆点读出偏离量。将运动时长翻倍，核对峰值轴速。",
@@ -307,13 +312,11 @@ function deepIndex(active) {
 function deepArticle(t) {
   if (!t) return "";
   const lab = deepLabs[t.id];
-  const fields = lab.fields
-    .map(([name, a, b, start, step]) =>
-      Array.isArray(a)
-        ? `<label>${name}<select aria-label="${name}">${a.map((v, k) => `<option value="${k}" ${k === b ? "selected" : ""}>${v}</option>`).join("")}</select></label>`
-        : `<label>${name}<output></output><input type="range" aria-label="${name}" min="${a}" max="${b}" value="${start}" step="${step}"></label>`,
-    )
-    .join("");
+  const fields = lab.fields.map(([name, a, b, start, step]) =>
+    Array.isArray(a)
+      ? `<label>${name}<select aria-label="${name}">${a.map((v, k) => `<option value="${k}" ${k === b ? "selected" : ""}>${v}</option>`).join("")}</select></label>`
+      : `<label>${name}<output></output><input type="range" aria-label="${name}" min="${a}" max="${b}" value="${start}" step="${step}"></label>`,
+  );
   const lines = t.text.trim().split("\n");
   const sections = lines.filter((s) => s.startsWith("## "));
   let index = 0;
@@ -326,6 +329,10 @@ function deepArticle(t) {
         esc(s.slice(1)) +
         (lines[i + 1]?.startsWith(">") ? "\n" : "</code></pre>")
       );
+    if (s.startsWith("!") && t.id === "interaction") {
+      const mode = Number(s.slice(1));
+      return `<button type="button" class="try-control" data-control-demo="${mode}">${icon("activity", 16)} 在台面实验中试用${interactionModes[mode]}</button>`;
+    }
     if (s.startsWith("?")) {
       const [q, a] = s.slice(1).split("|");
       return `<details><summary>${icon("lightbulb", 17)}${q}</summary><p>${inlineMath(a)}</p></details>`;
@@ -333,7 +340,7 @@ function deepArticle(t) {
     if (s === "@")
       return `<section id="deepLab" data-lab="${t.id}">
       <div class="deep-head"><strong>${icon("activity")}${lab.title}</strong><button type="button" data-reset>重置</button></div>
-      <p>${lab.hint}</p><div class="deep-fields">${fields}</div>
+      <p>${lab.hint}</p>${t.id === "interaction" ? interactionPanel(fields) : `<div class="deep-fields">${fields.join("")}</div>`}
       ${t.id === "llm" ? '<div class="skill-scores"></div><button data-predict class="action">将预测写入请求</button><label>待校验的模型请求<textarea aria-label="模拟模型输出" spellcheck="false">{"skill":"align","object_id":"cup_blue","scene":17}</textarea></label>' : ""}
       ${t.id === "moves" ? '<div class="path-view" role="img" aria-label="Rizon 4 三维姿态，紫色为 TCP 路径，蓝色虚线为起终点弦段"><canvas></canvas><canvas></canvas><canvas></canvas></div><div class="path-key">紫色实线 · TCP 路径　 蓝色虚线 · 起终点连线　 橙点 · 当前 TCP</div>' : ""}
       <div class="deep-result"></div>
@@ -376,6 +383,7 @@ function deepResult(id, args, rows, json) {
   const formula = (s) => equation("$$" + s + "$$");
   const xyz = (p) => p.map((v) => fmt(v, 2)).join(", ");
   const preview = '<button class="action" data-preview>在页首三维模型查看此姿态 ↑</button>';
+  if (id === "interaction") return interactionResult(args, metrics, formula, preview);
   if (id === "moves") return movementResult(args, metrics, formula, preview);
   if (id === "timing") return timingResult(args, metrics, formula);
   if (id === "servo") {
@@ -516,10 +524,22 @@ function mountDeepLab(previewPose) {
     );
     if (text) root.querySelector(".skill-scores").innerHTML = result.scores;
     output.innerHTML = result.html;
+    if (id === "interaction") {
+      root.querySelector(".control-plots").innerHTML = result.plots;
+      const mode = Number(fields[0].value);
+      const force = mode === 1 || mode === 4;
+      fields[4].disabled = force;
+      fields[5].disabled = fields[8].disabled = !force;
+      fields[6].disabled = fields[7].disabled = mode !== 2 && mode !== 3;
+    }
     if (id === "timing") fields[1].disabled = fields[0].value === "0";
     drawPath();
   }
-  root.oninput = update;
+  const pause = contactPlayer(root, fields, update);
+  root.oninput = () => {
+    pause();
+    update();
+  };
   root.onclick = (e) => {
     const b = e.target.closest("button");
     if (!b) return;
@@ -528,6 +548,7 @@ function mountDeepLab(previewPose) {
       update();
     }
     if (b.hasAttribute("data-reset")) {
+      pause();
       fields.forEach((el, i) => {
         const f = deepLabs[id].fields[i];
         el.value = Array.isArray(f[1]) ? f[2] : f[3];

@@ -236,13 +236,19 @@ function attachPathViewer(root, readResult) {
   }
   function renderPath() {
     frame = 0;
-    const { q, path } = readResult();
-    const trace = path.samples.map((s) => s.tcp);
+    const { q, path, marks } = readResult();
+    const trace = path?.samples.map((s) => s.tcp);
     pathViewer.draw(
       el,
       forward(q),
-      { az: -0.82, elv: 0.38, zoom: 1, frames: "none", selected: 8 },
-      { path: trace, chord: [trace[0], trace.at(-1)] },
+      {
+        az: marks?.plane ? -0.34 : -0.82,
+        elv: marks?.plane ? 0.49 : 0.38,
+        zoom: 1,
+        frames: "none",
+        selected: 8,
+      },
+      marks ?? { path: trace, chord: [trace[0], trace.at(-1)] },
       schedule,
     );
   }
