@@ -1,26 +1,31 @@
 # RoboLab · 机器人学习路线 · 24 周系统课与七天实战
 
-**[打开 24 周系统课](index.html#week1)**　从第 1 周开始，或在侧栏点「六阶段总览」直达任意一周。默认专项为 Flexiv Rizon 4 机械臂。网页支持直接打开、离线公式排版、交互实验、随堂测验和本地笔记。
+**[进入 RoboLab 在线学习](https://tom-lch.github.io/RoboLab/)**　无需安装。学习进度与笔记保存在当前浏览器中，本地版和线上版分别记录。
 
-**[打开七天实战](index.html#day1)**　适合有计算机视觉基础、想先跑通一次取放仿真的学习者。七天实战与系统课分开计分，可以先做实战，再按实验中的薄弱项回到对应周次。第 7 天可导出 60 条配对实验记录。
+**[打开 24 周系统课](https://tom-lch.github.io/RoboLab/#week1)**　从第 1 周开始，或在侧栏点「六阶段总览」直达任意一周。默认专项为 Flexiv Rizon 4 机械臂。网页支持直接打开、离线公式排版、交互实验、随堂测验和本地笔记。
 
-**[操作 Rizon 4 三维模型](index.html#week3)**　每课页首都能横拖 J1–J7 关节点或使用滑块。拖动空白处旋转视角。切换模型下方的知识点，观察同一姿态下公式的不同含义。展开「查看实时矩阵」可对照关节变换、末端位姿和雅可比。模型使用本地 MJCF 和 OBJ 网格，示例工具沿 J7 的局部 Z 轴伸出 160 mm。演示不连接真机。
+**[打开七天实战](https://tom-lch.github.io/RoboLab/#day1)**　适合有计算机视觉基础、想先跑通一次取放仿真的学习者。七天实战与系统课分开计分，可以先做实战，再按实验中的薄弱项回到对应周次。第 7 天可导出 60 条配对实验记录。
+
+**[操作 Rizon 4 三维模型](https://tom-lch.github.io/RoboLab/#week3)**　每课页首都能横拖 J1–J7 关节点或使用滑块。拖动空白处旋转视角。切换模型下方的知识点，观察同一姿态下公式的不同含义。展开「查看实时矩阵」可对照关节变换、末端位姿和雅可比。模型使用本地 MJCF 和 OBJ 网格，示例工具沿 J7 的局部 Z 轴伸出 160 mm。演示不连接真机。
 
 ## 本地运行
 
+**完整克隆**会同时下载 `books/` 下的 10 个参考资料库，适合离线学习。
+
 ```bash
-git clone https://github.com/tom-lch/RoboLab.git
+git clone --recurse-submodules https://github.com/tom-lch/RoboLab.git
+```
+
+**仅下载课程**可使用 `git clone https://github.com/tom-lch/RoboLab.git`。课程、公式排版和三维模型都随主仓库提供。后续需要补齐参考资料时，在仓库根目录执行 `git submodule update --init --recursive`。
+
+任选一种方式克隆后，直接打开本地的 `index.html`，也可以启动本地服务后访问 [本机课程](http://127.0.0.1:8734/)。
+
+```bash
 cd RoboLab
 python3 -m http.server 8734 --bind 127.0.0.1
 ```
 
-在浏览器中打开 [RoboLab](http://127.0.0.1:8734/)。课程、公式排版和三维模型都随主仓库提供，也可以直接打开本地的 `index.html`。
-
-`books/` 下的 10 个第三方资料库以 Git 子模块固定版本。如需阅读本地参考资料，在项目根目录运行以下命令。仅浏览课程可跳过这一步。
-
-```bash
-git submodule update --init --depth 1
-```
+推送到 `main` 后，GitHub Actions 自动将 `index.html` 和 `web/` 部署至 GitHub Pages。线上课程的参考资料链接指向各子模块锁定的 GitHub 版本。
 
 ## 24 周系统课
 
@@ -28,36 +33,36 @@ git submodule update --init --depth 1
 
 **只用浏览器也可以完成每周学习。** 在「知识精讲」中按步骤推导，读完算例后拖动滑块或点击曲线，观察公式代入和结果。每个知识点都有工作站案例、换数练习和答案反馈。到「实战任务」写下复盘，对照参考分析后勾选自评，再完成随堂测验。Python、MuJoCo 和 ROS 2 环境用于扩展复现。
 
-例如，先在[第 3 周](index.html#week3)比较 J1 与 J7 转动时工具中心和指尖的位移，再到[第 5 周](index.html#week5)用雅可比解释这一差别。最后在[第 23 周](index.html#week23)或[第 24 周](index.html#week24)的「实战任务」改变外参偏差，重算七轴取放，将单帧与五帧的结果记入复盘。
+例如，先在[第 3 周](https://tom-lch.github.io/RoboLab/#week3)比较 J1 与 J7 转动时工具中心和指尖的位移，再到[第 5 周](https://tom-lch.github.io/RoboLab/#week5)用雅可比解释这一差别。最后在[第 23 周](https://tom-lch.github.io/RoboLab/#week23)或[第 24 周](https://tom-lch.github.io/RoboLab/#week24)的「实战任务」改变外参偏差，重算七轴取放，将单帧与五帧的结果记入复盘。
 
 | 阶段 | 时间 | 学习内容 |
 | --- | --- | --- |
-| [数学与运动学](index.html#week1) | 第 1–5 周 | 线性代数、坐标变换、正逆运动学、雅可比矩阵 |
-| [控制与感知](index.html#week6) | 第 6–10 周 | 动力学、控制算法、轨迹规划、机器人视觉、卡尔曼滤波 |
-| [专项深入](index.html#week11) | 第 11–16 周 | 机械臂抓取与避障，或[移动导航与 SLAM](index.html#week11-nav) |
-| [系统工程](index.html#week17) | 第 17–18 周 | ROS 2、状态机、行为树、异常恢复 |
-| [具身智能](index.html#week19) | 第 19–22 周 | 强化学习、模仿学习、扩散策略、VLA，选读 LLM、JEPA 和世界模型 |
-| [综合实战](index.html#week23) | 第 23–24 周 | 完整仿真系统、性能评估、故障复盘 |
+| [数学与运动学](https://tom-lch.github.io/RoboLab/#week1) | 第 1–5 周 | 线性代数、坐标变换、正逆运动学、雅可比矩阵 |
+| [控制与感知](https://tom-lch.github.io/RoboLab/#week6) | 第 6–10 周 | 动力学、控制算法、轨迹规划、机器人视觉、卡尔曼滤波 |
+| [专项深入](https://tom-lch.github.io/RoboLab/#week11) | 第 11–16 周 | 机械臂抓取与避障，或[移动导航与 SLAM](https://tom-lch.github.io/RoboLab/#week11-nav) |
+| [系统工程](https://tom-lch.github.io/RoboLab/#week17) | 第 17–18 周 | ROS 2、状态机、行为树、异常恢复 |
+| [具身智能](https://tom-lch.github.io/RoboLab/#week19) | 第 19–22 周 | 强化学习、模仿学习、扩散策略、VLA，选读 LLM、JEPA 和世界模型 |
+| [综合实战](https://tom-lch.github.io/RoboLab/#week23) | 第 23–24 周 | 完整仿真系统、性能评估、故障复盘 |
 
 ### 第 1–5 周 · 数学与运动学
 
 | 周次 | 主题 | 可验证的学习结果 |
 | --- | --- | --- |
-| 1 | [线性代数与旋转](index.html#week1) | 用正交性和行列式区分旋转与镜像，解释基底、投影和方向。 |
-| 2 | [坐标系与齐次变换](index.html#week2) | 求逆并组合坐标变换，对点和方向分别验证平移的影响。 |
-| 3 | [七轴正运动学](index.html#week3) | 在 Rizon 4 上比较 J1、J7 的影响，用 MuJoCo 核对工具点和朝向。 |
-| 4 | [逆运动学](index.html#week4) | 求两杆的双分支解、判断不可达目标，回代七轴的候选姿态。 |
-| 5 | [雅可比矩阵](index.html#week5) | 用中心差分验证速度映射，解释速度椭圆退化、奇异值与阻尼。 |
+| 1 | [线性代数与旋转](https://tom-lch.github.io/RoboLab/#week1) | 用正交性和行列式区分旋转与镜像，解释基底、投影和方向。 |
+| 2 | [坐标系与齐次变换](https://tom-lch.github.io/RoboLab/#week2) | 求逆并组合坐标变换，对点和方向分别验证平移的影响。 |
+| 3 | [七轴正运动学](https://tom-lch.github.io/RoboLab/#week3) | 在 Rizon 4 上比较 J1、J7 的影响，用 MuJoCo 核对工具点和朝向。 |
+| 4 | [逆运动学](https://tom-lch.github.io/RoboLab/#week4) | 求两杆的双分支解、判断不可达目标，回代七轴的候选姿态。 |
+| 5 | [雅可比矩阵](https://tom-lch.github.io/RoboLab/#week5) | 用中心差分验证速度映射，解释速度椭圆退化、奇异值与阻尼。 |
 
 ### 第 6–10 周 · 控制与感知
 
 | 周次 | 主题 | 可验证的学习结果 |
 | --- | --- | --- |
-| 6 | [动力学](index.html#week6) | 比较解析解与数值积分，解释七轴姿态改变带来的偏置力矩变化。 |
-| 7 | [反馈控制与 PID](index.html#week7) | 对照 P、PD、PID 的超调、终点误差和绝对误差积分。 |
-| 8 | [轨迹规划](index.html#week8) | 推导五次时间曲线，按速度和加速度约束反推时长。 |
-| 9 | [机器人视觉与标定](index.html#week9) | 从像素和深度复原空间点，分离检测、深度和外参误差。 |
-| 10 | [卡尔曼滤波](index.html#week10) | 完成预测和更新，量化测量噪声、目标跳变和丢帧的影响。 |
+| 6 | [动力学](https://tom-lch.github.io/RoboLab/#week6) | 比较解析解与数值积分，解释七轴姿态改变带来的偏置力矩变化。 |
+| 7 | [反馈控制与 PID](https://tom-lch.github.io/RoboLab/#week7) | 对照 P、PD、PID 的超调、终点误差和绝对误差积分。 |
+| 8 | [轨迹规划](https://tom-lch.github.io/RoboLab/#week8) | 推导五次时间曲线，按速度和加速度约束反推时长。 |
+| 9 | [机器人视觉与标定](https://tom-lch.github.io/RoboLab/#week9) | 从像素和深度复原空间点，分离检测、深度和外参误差。 |
+| 10 | [卡尔曼滤波](https://tom-lch.github.io/RoboLab/#week10) | 完成预测和更新，量化测量噪声、目标跳变和丢帧的影响。 |
 
 ### 第 11–16 周 · 专项深入
 
@@ -65,20 +70,20 @@ git submodule update --init --depth 1
 
 | 周次 | 机械臂抓取与避障 | 移动导航与 SLAM |
 | --- | --- | --- |
-| 11 | [工具与抓取位姿](index.html#week11) · 改变工具长度，核对 TCP 高度 | [底盘运动学](index.html#week11-nav) · 用转角和轴距推算轨迹 |
-| 12 | [七轴冗余](index.html#week12) · 比较关节余量和肘部位置 | [栅格建图](index.html#week12-nav) · 标注空闲、占据与未知区域 |
-| 13 | [携物避障](index.html#week13) · 比较直接与抬升路径的最小净距 | [配准与 SLAM](index.html#week13-nav) · 计算点对残差，分析回环与漂移 |
-| 14 | [轨迹跟踪](index.html#week14) · 测量节拍与误差峰值 | [全局规划](index.html#week14-nav) · 比较 A*、Dijkstra 与障碍膨胀 |
-| 15 | [接触与柔顺](index.html#week15) · 推导等效刚度，检查变形分配 | [路径跟踪](index.html#week15-nav) · 比较纯追踪与 Stanley |
-| 16 | [取放验收](index.html#week16) · 提交 60 条配对记录与失败清单 | [导航验收](index.html#week16-nav) · 提交成功、封路和定位失效日志 |
+| 11 | [工具与抓取位姿](https://tom-lch.github.io/RoboLab/#week11) · 改变工具长度，核对 TCP 高度 | [底盘运动学](https://tom-lch.github.io/RoboLab/#week11-nav) · 用转角和轴距推算轨迹 |
+| 12 | [七轴冗余](https://tom-lch.github.io/RoboLab/#week12) · 比较关节余量和肘部位置 | [栅格建图](https://tom-lch.github.io/RoboLab/#week12-nav) · 标注空闲、占据与未知区域 |
+| 13 | [携物避障](https://tom-lch.github.io/RoboLab/#week13) · 比较直接与抬升路径的最小净距 | [配准与 SLAM](https://tom-lch.github.io/RoboLab/#week13-nav) · 计算点对残差，分析回环与漂移 |
+| 14 | [轨迹跟踪](https://tom-lch.github.io/RoboLab/#week14) · 测量节拍与误差峰值 | [全局规划](https://tom-lch.github.io/RoboLab/#week14-nav) · 比较 A*、Dijkstra 与障碍膨胀 |
+| 15 | [接触与柔顺](https://tom-lch.github.io/RoboLab/#week15) · 推导等效刚度，检查变形分配 | [路径跟踪](https://tom-lch.github.io/RoboLab/#week15-nav) · 比较纯追踪与 Stanley |
+| 16 | [取放验收](https://tom-lch.github.io/RoboLab/#week16) · 提交 60 条配对记录与失败清单 | [导航验收](https://tom-lch.github.io/RoboLab/#week16-nav) · 提交成功、封路和定位失效日志 |
 
 ### 第 17–24 周 · 两条路线共用
 
 | 阶段 | 每周实验 | 交付与验收 |
 | --- | --- | --- |
-| 系统工程 | [17 · ROS 2 与通信](index.html#week17)、[18 · 状态机与行为树](index.html#week18) | 交付节点接口、事件时序、异常恢复表。验证观测过期、重试耗尽、取消和重复反馈。 |
-| 具身智能 | [19 · 强化学习](index.html#week19)、[20 · 模仿学习](index.html#week20)、[21 · 扩散策略](index.html#week21)、[22 · VLA](index.html#week22) | 比较折扣回报与闭环偏差，复现多峰示范取均值碰撞，构造歧义、缺失和遮挡指令测试集。 |
-| 综合实战 | [23 · 仿真系统集成](index.html#week23)、[24 · 性能评估与复盘](index.html#week24) | 用自己的专项仿真替换事件示例，保留固定输入和故障日志。报告配对成功数、P95 耗时、最小净距与修复前后证据。 |
+| 系统工程 | [17 · ROS 2 与通信](https://tom-lch.github.io/RoboLab/#week17)、[18 · 状态机与行为树](https://tom-lch.github.io/RoboLab/#week18) | 交付节点接口、事件时序、异常恢复表。验证观测过期、重试耗尽、取消和重复反馈。 |
+| 具身智能 | [19 · 强化学习](https://tom-lch.github.io/RoboLab/#week19)、[20 · 模仿学习](https://tom-lch.github.io/RoboLab/#week20)、[21 · 扩散策略](https://tom-lch.github.io/RoboLab/#week21)、[22 · VLA](https://tom-lch.github.io/RoboLab/#week22) | 比较折扣回报与闭环偏差，复现多峰示范取均值碰撞，构造歧义、缺失和遮挡指令测试集。 |
+| 综合实战 | [23 · 仿真系统集成](https://tom-lch.github.io/RoboLab/#week23)、[24 · 性能评估与复盘](https://tom-lch.github.io/RoboLab/#week24) | 用自己的专项仿真替换事件示例，保留固定输入和故障日志。报告配对成功数、P95 耗时、最小净距与修复前后证据。 |
 
 网页可以离线运行。时序、策略和故障注入采用教学模型，ROS 2 接入、策略训练和完整仿真集成是动手任务。仿真参数不用于真机控制。
 
@@ -88,9 +93,9 @@ git submodule update --init --depth 1
 
 | 专题 | 研究线索 | 在 Rizon 4 教学模型上检验 |
 | --- | --- | --- |
-| [第 20 周 · JEPA 与视觉表征](index.html#research-jepa) | 从 [I-JEPA](https://arxiv.org/abs/2301.08243) 的遮挡预测读到 [V-JEPA 2 / 2-AC](https://arxiv.org/abs/2506.09985) 的动作条件预测，再核对 [V-JEPA 2.1 表 6](https://arxiv.org/html/2603.14482v1#S3.T6) 的规划预算。 | 让 J7 转动 $90^\circ$，保持 TCP 位置不变。向特征加入方向项，观察距离何时能区分两种抓取姿态。 |
-| [第 19 周 · 世界模型与规划](index.html#research-world) | 对照 [PlaNet](https://arxiv.org/abs/1811.04551) 的在线搜索、[Dreamer](https://arxiv.org/abs/1912.01603) 的想象轨迹和 [DreamZero](books/embodied-intelligence/raw/ch10/L6B_world_action_models.pdf) 的联合视频动作预测。 | 让 J1 偏离目标 $10^\circ$，用相同的三种恒定动作推演 5 步与 12 步。解释预测准确时仍可能选错第一步的原因。 |
-| [第 22 周 · LLM 与机器人决策](index.html#research-llm) | 从 [SayCan](https://say-can.github.io/) 的技能排序到 [RT-2](https://arxiv.org/abs/2307.15818) 和 [π₀.₅](books/embodied-intelligence/raw/ch17/L12_pi05_vla.pdf)，比较语言规划与直接预测动作。 | 保持语言权重不变，切换预抓取与抓取 A，比较继续接近和闭合的得分。再去掉唯一指代，判断何时需要澄清。 |
+| [第 20 周 · JEPA 与视觉表征](https://tom-lch.github.io/RoboLab/#research-jepa) | 从 [I-JEPA](https://arxiv.org/abs/2301.08243) 的遮挡预测读到 [V-JEPA 2 / 2-AC](https://arxiv.org/abs/2506.09985) 的动作条件预测，再核对 [V-JEPA 2.1 表 6](https://arxiv.org/html/2603.14482v1#S3.T6) 的规划预算。 | 让 J7 转动 $90^\circ$，保持 TCP 位置不变。向特征加入方向项，观察距离何时能区分两种抓取姿态。 |
+| [第 19 周 · 世界模型与规划](https://tom-lch.github.io/RoboLab/#research-world) | 对照 [PlaNet](https://arxiv.org/abs/1811.04551) 的在线搜索、[Dreamer](https://arxiv.org/abs/1912.01603) 的想象轨迹和 [DreamZero](books/embodied-intelligence/raw/ch10/L6B_world_action_models.pdf) 的联合视频动作预测。 | 让 J1 偏离目标 $10^\circ$，用相同的三种恒定动作推演 5 步与 12 步。解释预测准确时仍可能选错第一步的原因。 |
+| [第 22 周 · LLM 与机器人决策](https://tom-lch.github.io/RoboLab/#research-llm) | 从 [SayCan](https://say-can.github.io/) 的技能排序到 [RT-2](https://arxiv.org/abs/2307.15818) 和 [π₀.₅](books/embodied-intelligence/raw/ch17/L12_pi05_vla.pdf)，比较语言规划与直接预测动作。 | 保持语言权重不变，切换预抓取与抓取 A，比较继续接近和闭合的得分。再去掉唯一指代，判断何时需要澄清。 |
 
 **综合研究题**　对同一批取杯任务，分别替换目标选择、视觉特征和动作排序模块。先检查正确目标和可行候选是否存在，再比较条件成功率、完整取放成功率与 P95 耗时。页面用解析运动学与手工评分演示原理，论文中的机器人、数据集和评测结果独立列出。
 

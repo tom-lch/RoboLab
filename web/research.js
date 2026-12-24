@@ -71,7 +71,7 @@ k^*=\arg\max_{k\in\mathcal K}S(k)`,
       "需要先判断指令能否唯一确定目标。场景清楚但有歧义时请求澄清，遮挡时重新观测。技能分只在目标已经明确、可选技能已经过约束检查的前提下比较。",
     books: [
       ["长程规划与语言 · `2.3", EI + "ch17_长程规划与语言.md"],
-      ["π₀.₅ · 本地论文", "books/embodied-intelligence/raw/ch17/L12_pi05_vla.pdf"],
+      ["π₀.₅ · 论文 PDF", "books/embodied-intelligence/raw/ch17/L12_pi05_vla.pdf"],
     ],
   },
   {
@@ -214,7 +214,7 @@ A^*=\arg\min_{A\in\mathcal A} J(A)`,
       "检查同一起点下，把动作反向或置零后预测是否相应改变。若杯子仍自动跟随，模型可能在复现常见的成功画面。再用带失败标签的独立轨迹算误报率，分母只取真实失败样本。即便预测器无误，也要检查候选集与时域。",
     books: [
       ["视频世界模型 · `2 与 `4", EI + "ch10_视频世界模型.md"],
-      ["DreamZero · 本地论文", "books/embodied-intelligence/raw/ch10/L6B_world_action_models.pdf"],
+      ["DreamZero · 论文 PDF", "books/embodied-intelligence/raw/ch10/L6B_world_action_models.pdf"],
     ],
   },
 ];
@@ -261,7 +261,7 @@ function researchArticle(t) {
       <p>用第 24 周的配对评估检验。假设 100 次里有 80 次含成功候选，其中 60 次选对。候选覆盖率为 80%，有解时的选择成功率为 75%，总体为 60%。预算相同时再比较规划时延和真实失败被预测为成功的次数。</p>
       <div class="refs"><a href="#week21">第 21 周 · 多峰候选</a><a href="#week23">第 23 周 · 故障注入</a><a href="#week24">第 24 周 · 配对评估</a></div>
     </details>
-    <h3>本地延伸阅读</h3><div class="refs">${t.books.map(link).join("")}</div>
+    <h3>延伸阅读</h3><div class="refs">${t.books.map(link).join("")}</div>
     <div class="research-tail"><button data-act="note">${icon("notebook-pen", 16)}写入本周笔记</button><button data-go="research">切换专题 ↑</button></div>
     </article>`;
 }
