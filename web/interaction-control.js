@@ -206,7 +206,7 @@ function labPlayer(root, fields, update) {
   function step(now) {
     if (!root.isConnected) return;
     const elapsed = Math.min(end, (now - origin) / 1000);
-    const t = elapsed.toFixed(2);
+    const t = (Math.round(elapsed / Number(slider.step)) * Number(slider.step)).toFixed(2);
     if (Number(t) !== Number(slider.value)) {
       slider.value = t;
       update();

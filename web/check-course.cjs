@@ -22,6 +22,7 @@ const scripts = [
   "motion-control",
   "interaction-control",
   "line-servo",
+  "visual-servo",
   "deep-labs",
   "mastery",
 ];
@@ -35,6 +36,7 @@ const {
   chapterPicker,
   guideRoute,
   masteryExport,
+  cameraLab,
   lineLabs,
   lineReplay,
   linePose,
@@ -84,7 +86,7 @@ const {
   evaluate,
 } = vm.runInNewContext(
   code +
-    "\nlet day=0; ({lineLabs,lineReplay,linePose,countDelta,contactRun,contactPose,interactionFields,pathSeries,timingTrace,knowledge, masteryBranches, knowledgeInputs, mindTree, conceptGraph, chapterPicker, guideRoute, masteryExport,deepTopics, deepLabs, deepArticle, deepResult, sweepRows, trainSweep, planSweep, skillGate, skillDataset, trainSkills, servoTrace, motionStep, contactTrace,researchTopics,researchPose,researchDemo,researchArticle,chain,poses,armState,armQuaternion,armLesson,forward,lessons,units,quizzes,tasks,inlineMath,chapters,casesByWeek,coursePath,render(i){day=i;units[i].forEach(readUnit)},solveProbe,observations,trial,add,mean,evaluate})",
+    "\nlet day=0; ({cameraLab,lineLabs,lineReplay,linePose,countDelta,contactRun,contactPose,interactionFields,pathSeries,timingTrace,knowledge, masteryBranches, knowledgeInputs, mindTree, conceptGraph, chapterPicker, guideRoute, masteryExport,deepTopics, deepLabs, deepArticle, deepResult, sweepRows, trainSweep, planSweep, skillGate, skillDataset, trainSkills, servoTrace, motionStep, contactTrace,researchTopics,researchPose,researchDemo,researchArticle,chain,poses,armState,armQuaternion,armLesson,forward,lessons,units,quizzes,tasks,inlineMath,chapters,casesByWeek,coursePath,render(i){day=i;units[i].forEach(readUnit)},solveProbe,observations,trial,add,mean,evaluate})",
   { katex, link: String, esc: String, icon: () => "", num: String },
 );
 for (const track of ["arm", "nav"]) {
@@ -536,3 +538,67 @@ for (const angle of [-15, 0, 15]) {
   }
 }
 console.log("Verified 12 servo scenarios, counter wrap, occlusion, reacquisition, release and abort logic.");
+
+// Differentiate a fixed 3D point with respect to camera motion, then compare
+// all seven projected joint columns with a full FK + reprojection perturbation.
+const visualArgs = cameraLab.fields.map((f) => (Array.isArray(f[1]) ? f[2] : f[3]));
+const eyeRuns = cameraLab.compare(visualArgs);
+const nearVision = (a, b, tol = 1e-6) => assert.ok(Math.abs(a - b) < tol, `${a} vs ${b}`);
+for (const series of eyeRuns) {
+  assert.equal(series.length, 101);
+  assert.ok(series.at(-1).rms < 0.25);
+  for (const f of series) {
+    assert.equal(f.stop, "");
+    assert.ok(f.dq.every((v) => Math.abs(v) <= 1.000001));
+    const measured = cameraLab.planarPose(f.xy);
+    const center = [435, 120, 0].map((v, i) => v - f.C.p[i]);
+    for (let j = 0; j < 3; j++) {
+      nearVision(
+        measured.p[j],
+        center.reduce((s, v, k) => s + v * f.C.R[k * 3 + j], 0),
+      );
+      for (let k = 0; k < 3; k++) nearVision(measured.R[3 * j + k], f.C.R[k * 3 + j] * (k === 0 ? 1 : -1));
+    }
+  }
+  for (const index of [0, 15, 60, 100]) {
+    const f = series[index];
+    const eps = 1e-6;
+    for (let j = 0; j < 7; j++) {
+      const shifted = (d) => cameraLab.observe(f.q.map((v, k) => (j === k ? v + d : v))).xy.flat();
+      const minus = shifted(-eps),
+        plus = shifted(eps);
+      f.L.forEach((row, i) =>
+        nearVision(
+          row.reduce((s, v, k) => s + v * f.J[j][k], 0),
+          (plus[i] - minus[i]) / (2 * eps),
+        ),
+      );
+    }
+  }
+}
+const shiftedEye = (i, value) => cameraLab.compare(visualArgs.map((v, k) => (i === k ? value : v)));
+const shallow = shiftedEye(4, 0.5);
+assert.ok(shallow[0].at(-1).rms > 4);
+nearVision(shallow[1].at(-1).rms, eyeRuns[1].at(-1).rms);
+const cleanMount = cameraLab.calibrate(false);
+assert.ok(cleanMount.valid && cleanMount.distances.every((d) => d < 1e-7));
+assert.ok(!cameraLab.calibrate(true).valid);
+assert.ok(cameraLab.calibrate(false, 5).distances.every((d) => d > 18 && d < 21));
+assert.ok(shiftedEye(5, 5)[0].at(-1).calibration > 19);
+const zeroArgs = visualArgs.map((v, i) => (i >= 6 ? 0 : v));
+for (const r of cameraLab.compare(zeroArgs)) assert.ok(r.every((f) => f.rms < 0.0001));
+const outside = cameraLab.compare(visualArgs.map((v, i) => (i >= 6 && i < 13 ? cameraLab.fields[i][2] : v)));
+assert.ok(outside.every((r) => r[0].stop));
+for (const mode of [0, 1])
+  for (let corner = 0; corner < 4; corner++) {
+    const args = visualArgs.slice();
+    args[0] = mode;
+    args[1] = 1.2;
+    args[2] = corner;
+    const view = deepResult("ibvs", args);
+    assert.doesNotMatch(view.plots + view.html, /NaN|Infinity|undefined|katex-error/);
+    assert.equal(view.marks.focus, corner);
+  }
+console.log(
+  "Verified IBVS/PBVS projection derivatives, planar poses, calibration degeneracy, bias and field of view.",
+);

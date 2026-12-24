@@ -225,6 +225,7 @@ function createArmView() {
     const origins = [...info.links, { p: info.tcp, R: info.R }];
     const unit = project(az, elv, 0, 0, 1);
     const pts = origins.map((o) => unit.pt(o.p));
+    if (marks?.camera) pts.push(unit.pt(marks.camera), ...marks.board.map(unit.pt));
     if (marks?.point) pts.push(unit.pt(marks.point));
     if (marks?.path) pts.push(...marks.path.map(unit.pt));
     const bounds = (i) => [Math.min(...pts.map((p) => p[i])), Math.max(...pts.map((p) => p[i]))];
@@ -246,6 +247,7 @@ function createArmView() {
       floor.fill();
       floor.stroke();
     }
+    if (marks?.board) polygon(marks.board, "#c0e5db", "#187864");
     if (marks?.plane) polygon(marks.plane, "#b4d7ddab", "#538597");
     if (marks?.conveyor) {
       polygon(marks.conveyor, "#d6e1eb", "#819bb1");
@@ -258,6 +260,17 @@ function createArmView() {
     const screen = origins.map((o) => pr.pt(o.p));
     if (marks) {
       const { point, radius, path, chord } = marks;
+      if (marks.camera) {
+        const optical = pr.pt(marks.camera);
+        line(c, screen[7], optical, "#3f5b71", 3);
+        marks.board.forEach((p, i) => {
+          const active = marks.focus === i;
+          const color = active ? "#c84d13" : "#0d849a";
+          line(c, optical, pr.pt(p), color, active ? 2 : 1, active ? [] : [4,3]);
+          circle(c, pr.pt(p), active ? 4.6 : 3, color);
+        });
+        circle(c, optical, 6, "#1676b7", "#ffffff", 2);
+      }
       if (marks.plane) {
         const vector = (direction, length, color) =>
           arrow(c, screen[8], pr.pt(add(info.tcp, direction.map((d) => (d * length) / k))), color, 3);

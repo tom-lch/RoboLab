@@ -212,6 +212,11 @@ function skillGate(json, scene) {
 
 const deepLabs = {
   ...lineLabs,
+  ibvs: {
+    title: "Rizon 4 · 四角对准实验",
+    hint: "从同一姿态播放两种控制。切换角点可查看相应的雅可比。深度倍率只作用于 IBVS，手眼偏差同时作用于两种控制。回放每 40 ms 更新一拍。",
+    fields: cameraLab.fields,
+  },
   interaction: {
     title: "Rizon 4 · 让工具沿台面滑动",
     hint: "先播放力位混合控制，在 1.2 s 暂停。切换控制方式，比较台面抬高后的力和位移。灰色参数只影响表中其他方式。模型从刚好接触开始，不向真机发送指令。",
@@ -341,7 +346,7 @@ function deepArticle(t) {
     if (s === "@")
       return `<section id="deepLab" data-lab="${t.id}">
       <div class="deep-head"><strong>${icon("activity")}${lab.title}</strong><button type="button" data-reset>重置</button></div>
-      <p>${lab.hint}</p>${lineLabs[t.id] ? linePanel(fields) : t.id === "interaction" ? interactionPanel(fields) : `<div class="deep-fields">${fields.join("")}</div>`}
+      <p>${lab.hint}</p>${t.id === "ibvs" ? cameraLab.panel(fields) : lineLabs[t.id] ? linePanel(fields) : t.id === "interaction" ? interactionPanel(fields) : `<div class="deep-fields">${fields.join("")}</div>`}
       ${t.id === "llm" ? '<div class="skill-scores"></div><button data-predict class="action">将预测写入请求</button><label>待校验的模型请求<textarea aria-label="模拟模型输出" spellcheck="false">{"skill":"align","object_id":"cup_blue","scene":17}</textarea></label>' : ""}
       ${t.id === "moves" ? '<div class="path-view" role="img" aria-label="Rizon 4 三维姿态，紫色为 TCP 路径，蓝色虚线为起终点弦段"><canvas></canvas><canvas></canvas><canvas></canvas></div><div class="path-key">紫色实线 · TCP 路径　 蓝色虚线 · 起终点连线　 橙点 · 当前 TCP</div>' : ""}
       <div class="deep-result"></div>
@@ -352,6 +357,8 @@ function deepArticle(t) {
   return `<article id="deep">
     <div class="research-caption">控制与具身智能　/　${t.name}　·　离线实验</div>
     ${deepIndex(t)}<h2>${t.title}</h2>${blocks.shift()}
+    ${t.id === "vision" ? '<a class="try-control" href="#deep-ibvs">先学 IBVS、PBVS 与手眼标定 →</a>' : ""}
+    ${t.id === "ibvs" ? '<a class="try-control" href="#deep-vision">应用到移动餐盒与遮挡续跟 →</a>' : ""}
     ${guideSlot("deep-" + t.id)}
     <div class="deep-toc">${sections.map((s, k) => `<button data-go="deepPart${k}">${s.slice(3)}</button>`).join("")}
       <button data-go="deepLab">${icon("activity", 16)}直接做实验</button></div>
@@ -384,6 +391,7 @@ function deepResult(id, args, rows, json) {
   const formula = (s) => equation("$$" + s + "$$");
   const xyz = (p) => p.map((v) => fmt(v, 2)).join(", ");
   const preview = '<button class="action" data-preview>在页首三维模型查看此姿态 ↑</button>';
+  if (id === "ibvs") return cameraLab.result(args, metrics, formula, preview);
   if (lineLabs[id]) return lineResult(id, args, metrics, formula, preview);
   if (id === "interaction") return interactionResult(args, metrics, formula, preview);
   if (id === "moves") return movementResult(args, metrics, formula, preview);
@@ -526,6 +534,7 @@ function mountDeepLab(previewPose) {
     );
     if (text) root.querySelector(".skill-scores").innerHTML = result.scores;
     output.innerHTML = result.html;
+    if (id === "ibvs") root.querySelector(".eye-validation").innerHTML = result.calInfo;
     if (result.plots) root.querySelector(".control-plots").innerHTML = result.plots;
     if (result.status) root.querySelector(".line-state").innerHTML = result.status;
     if (id === "interaction") {
@@ -544,10 +553,30 @@ function mountDeepLab(previewPose) {
     update();
   };
   root.onclick = (e) => {
+    const point = e.target.closest("[data-eye-point]");
+    if (point) {
+      pause();
+      fields[2].value = point.dataset.eyePoint;
+      update();
+      return;
+    }
     const b = e.target.closest("button");
     if (!b) return;
     if (b.hasAttribute("data-predict")) {
       text.value = JSON.stringify(result.request);
+      update();
+    }
+    if (b.hasAttribute("data-eye-case")) {
+      pause();
+      const scenario = Number(b.dataset.eyeCase);
+      fields.forEach((el, i) => {
+        const f = cameraLab.fields[i];
+        el.value = Array.isArray(f[1]) ? f[2] : f[3];
+      });
+      fields[1].value = scenario === 1 ? "4" : "1";
+      if (scenario === 0) fields[4].value = "0.5";
+      if (scenario === 1) fields[5].value = "5";
+      if (scenario === 2) fields[12].value = "55";
       update();
     }
     if (b.hasAttribute("data-reset")) {

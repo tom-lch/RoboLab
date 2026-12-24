@@ -234,6 +234,40 @@ function attachPathViewer(root, readResult) {
   function schedule() {
     if (!frame && el.isConnected) frame = requestAnimationFrame(renderPath);
   }
+  const cameraView = { az: -0.25, elv: 0.38 };
+  if (root.dataset.lab === "ibvs") {
+    let drag;
+    function rotate(az, elv) {
+      cameraView.az = az;
+      cameraView.elv = Math.max(-1.45, Math.min(1.45, elv));
+      schedule();
+    }
+    el.onpointerdown = (e) => {
+      if (!e.isPrimary || e.button !== 0) return;
+      drag = { x: e.clientX, y: e.clientY, ...cameraView };
+      el.setPointerCapture(e.pointerId);
+    };
+    el.onpointermove = (e) => {
+      if (drag && e.isPrimary)
+        rotate(drag.az + (e.clientX - drag.x) * 0.009, drag.elv + (e.clientY - drag.y) * 0.009);
+    };
+    el.onlostpointercapture = () => {
+      drag = null;
+    };
+    el.onkeydown = (e) => {
+      const delta = {
+        ArrowUp: [0, 0.12],
+        ArrowDown: [0, -0.12],
+        ArrowLeft: [-0.12, 0],
+        ArrowRight: [0.12, 0],
+      }[e.key];
+      if (!delta && e.key !== "Home") return;
+      e.preventDefault();
+      if (delta) rotate(cameraView.az + delta[0], cameraView.elv + delta[1]);
+      else rotate(-0.25, 0.38);
+    };
+    root.querySelector("[data-reset]").addEventListener("click", () => rotate(-0.25, 0.38));
+  }
   function renderPath() {
     frame = 0;
     const { q, path, marks } = readResult();
@@ -242,8 +276,8 @@ function attachPathViewer(root, readResult) {
       el,
       forward(q),
       {
-        az: marks?.plane ? -0.34 : -0.82,
-        elv: marks?.conveyor ? 0.55 : marks?.plane ? 0.49 : 0.38,
+        az: marks?.camera ? cameraView.az : marks?.plane ? -0.34 : -0.82,
+        elv: marks?.camera ? cameraView.elv : marks?.conveyor ? 0.55 : marks?.plane ? 0.49 : 0.38,
         zoom: 1,
         frames: "none",
         selected: 8,
