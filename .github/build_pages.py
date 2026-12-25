@@ -12,6 +12,7 @@ def git(*args):
 site = Path("_site")
 site.mkdir()
 shutil.copy("index.html", site)
+shutil.copy("LICENSE", site)
 shutil.copytree("web", site / "web")
 
 # Only the published copy uses GitHub links. Keep local, offline paths intact.

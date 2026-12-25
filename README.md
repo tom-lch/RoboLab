@@ -324,3 +324,13 @@ PY
 | [awesome-robotic-tooling](books/awesome-robotic-tooling/README.md) | 查标定、传感器处理、测试、追踪、数据录制和可视化。第 5 天可用来查找日志回放工具。 |
 | [awesome-human-robot-interaction](books/awesome-human-robot-interaction/README.md) | 人机协作、偏好学习、意图推断与运动规划论文。适合给取放任务增加人类指令与纠错场景。 |
 | [awesome-artificial-intelligence](books/awesome-artificial-intelligence/README.md) | 包含机器学习基础读物，主体偏生成式 AI、智能体和评测。做语言任务时再查评估与可靠性部分。 |
+
+## 开源许可
+
+除另有注明外，RoboLab 的原创代码和原创课程内容采用 [Apache License 2.0](LICENSE)（`Apache-2.0`）。
+
+第三方资源保留各自的许可和版权声明。
+
+- [Flexiv Rizon 4 模型](web/rizon4/)及其[浏览器转换数据](web/arm-data.js)源自 MuJoCo Menagerie。[模型许可文件](web/rizon4/LICENSE)包含 Apache 2.0 和 BSD 条款。
+- [KaTeX](web/katex/LICENSE) 采用 MIT 许可。[Lucide 图标](web/lucide.LICENSE)采用 ISC 许可，其中列出的部分图标适用 MIT 许可。
+- [books/](books/) 下的子模块及其收录的教材、论文和代码按各自的许可或版权声明使用。
